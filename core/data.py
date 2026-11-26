@@ -835,7 +835,7 @@ PROYECTOS = [
         "imagen_w": 1200,
         "imagen_h": 750,
         "nombre": "CTICOL — Transporte de Carga",
-        "resumen": "Sitio corporativo de 15 páginas para transporte de carga general, pesada y sobredimensionada, con flota, cobertura por ciudad, rastreo de envíos y cotización por WhatsApp.",
+        "resumen": "Sitio corporativo para transporte de carga general, pesada y sobredimensionada, con misión y visión, servicios, proyectos, cobertura por ciudad, rastreo de envíos y cotización por WhatsApp.",
         "stack": ["HTML5", "CSS3", "Bootstrap 5", "Swiper", "GSAP", "JavaScript"],
         "sitio_estatico": True,
     },

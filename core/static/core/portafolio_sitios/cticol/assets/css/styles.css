@@ -276,7 +276,7 @@ main:focus { outline: none; }
 .intro { padding-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
 .load-strip {
   list-style: none; padding: 0; margin: clamp(2.5rem, 2rem + 2vw, 4rem) 0 0;
-  display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--navy);
+  display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--navy);
 }
 .load-strip li {
   display: flex; align-items: center; gap: .8rem; padding: 1.2rem 1rem 0 0;
@@ -334,6 +334,7 @@ main:focus { outline: none; }
   content: ''; position: absolute; left: 0; bottom: 0; width: 38%; height: 6px; background: var(--hazard);
 }
 .photo-frame--short img { aspect-ratio: 16 / 10; }
+.photo-frame--tall img { aspect-ratio: 1 / 1; }
 .porque-aside { position: sticky; top: calc(var(--header-h) + 2rem); }
 
 .check-list { list-style: none; padding: 0; margin: 1.2rem 0 1.5rem; }
@@ -855,3 +856,31 @@ a.social-btn:hover { transform: translateY(-2px); color: var(--blanco) !importan
 .wa-back { margin-top: .8rem; border: 0; background: none; padding: .4rem 0; display: inline-flex; gap: .4rem; align-items: center; font-weight: 600; font-size: .9rem; color: var(--navy); text-decoration: underline; text-underline-offset: .18em; }
 .wa-quote-form--inline .wa-opts { grid-template-columns: repeat(2, 1fr); }
 .wa-quote-form--inline .wa-bubble { background: var(--blanco); border-left: 4px solid var(--wa-oscuro); border-radius: 0 var(--radio-s) var(--radio-s) 0; }
+
+/* ---------------------------------------------------------------- actualización 2026-11-25 */
+/* Logo de la empresa en lugar de la palabra (cuando exista el archivo: marca.logo) */
+.brand--logo { flex-direction: column; align-items: flex-start; gap: .3rem; }
+.brand-logo { display: block; height: 44px; width: auto; }
+.brand-desc { font-size: .76rem; color: #A9B6C2; letter-spacing: .02em; }
+
+/* Portada solo con etiqueta y título: el título queda centrado en la altura del slider */
+.hero--solo-titulo .hero-content { padding-bottom: 40px; }
+.hero--solo-titulo .hero-nav-row { justify-content: flex-end; }
+
+/* Misión / Visión: texto de frente (todo el ancho) y fotos debajo */
+.mv-front { max-width: 68rem; margin-bottom: clamp(2.5rem, 2rem + 2vw, 4rem); }
+.mv-front p { max-width: none; font-size: clamp(1.06rem, 1rem + .3vw, 1.2rem); line-height: 1.75; color: var(--tinta); }
+.mv-front p:last-child { margin-bottom: 0; }
+.mv-photos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.mv-photos li { max-width: none; }
+
+/* Panel «Contáctanos»: mensaje a una dependencia */
+.wa-area-form .wa-field input, .wa-area-form .wa-field textarea {
+  width: 100%; min-height: 46px; padding: .6rem .8rem; border: 1.5px solid #C5CDD5; border-radius: var(--radio-s);
+  background: var(--blanco); font: inherit; color: var(--tinta);
+}
+.wa-area-form .wa-field textarea { min-height: 92px; resize: vertical; }
+.wa-area-form .wa-field input:focus, .wa-area-form .wa-field textarea:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(243,107,33,.45); }
+.wa-area-form .wa-field [aria-invalid="true"] { border-color: #B42318; }
+.wa-area-form .btn-wa { justify-content: center; }
+.wa-done .wa-bubble { margin: 1rem 0 0; }

@@ -1,0 +1,214 @@
+# CTICOL — sitio corporativo (transporte de carga general, pesada y sobredimensionada)
+
+Sitio multipágina estático: 8 páginas de contenido (inicio, quiénes somos, misión, visión, servicios, proyectos,
+cobertura, rastrear envío) más privacidad, términos y 404. Hasta el 2026-11-25 tuvo además flota, contacto, una página
+de misión y visión y 6 fichas de servicio: el cliente pidió quitarlas (ver «Cambios pedidos por el cliente (2026-11-25)»). Versión corporativa ampliada del
+one-page de `../cticol/`; usa los mismos datos de contacto confirmados.
+
+**Las páginas `.html` se generan**: no se editan a mano. Se editan los datos en `datos/` (o las plantillas
+de `tools/build.py`) y se ejecuta el generador. Así el header, el footer y el botón de WhatsApp están en un
+solo lugar y son iguales en todas las páginas.
+
+## Tecnologías
+
+| Pieza | Versión | Uso |
+|---|---|---|
+| HTML5 + CSS3 + JavaScript vanilla (ES6, scripts clásicos con `defer`) | — | Todo el sitio; funciona también abriendo los archivos con `file://` |
+| Bootstrap (solo CSS) | 5.3.3 | Rejilla y utilidades. El menú y los componentes son propios, sin el JS de Bootstrap |
+| Bootstrap Icons | 1.11.3 | Iconografía |
+| Swiper | 11.1.14 | Slider principal y carrusel de flota (solo en `index.html`) |
+| GSAP + ScrollTrigger | 3.13.0 | Entrada del slider, zoom lento (Ken Burns) y apariciones al hacer scroll |
+| Google Fonts | — | Sora (títulos) e Inter (texto) |
+
+Todas las dependencias se cargan desde jsDelivr con versión fija y hash SRI (`integrity`), definidos en
+`CDN` dentro de `tools/build.py`: si cambia una versión, actualice también su hash.
+Sin internet el contenido se ve igual (sin animaciones, el slider muestra la primera foto fija).
+
+## Ejecutar y generar
+
+```bash
+cd cticol2
+python3 tools/build.py                      # genera los .html, config.js, sitemap.xml y robots.txt
+python3 -m http.server 8080                 # abrir http://localhost:8080
+python3 tools/build.py --modo publicacion   # prueba el modo publicación sin editar el JSON
+```
+
+Requiere Python 3.10+ y Pillow (`pip install pillow`).
+
+## Estructura
+
+```
+cticol2/
+├── index.html, nosotros.html (Quiénes somos), mision.html, vision.html, servicios.html, proyectos.html, cobertura.html, rastreo.html
+├── privacidad.html, terminos.html, 404.html
+├── sitemap.xml, robots.txt                                       ← generados
+├── datos/
+│   ├── sitio.json        ← empresa, contacto, WhatsApp, redes, GA4, textos institucionales, cobertura
+│   ├── servicios.json    ← los 6 servicios (todos en servicios.html, ancla #<id>)
+│   ├── flota.json        ← categorías y vehículos
+│   ├── proyectos.json    ← galería
+│   └── mapa.json         ← contorno de Colombia (generado por tools/mapa.py)
+├── assets/
+│   ├── css/styles.css (tokens y componentes), responsive.css, animations.css
+│   ├── js/config.js (generado), main.js, slider.js, animations.js, forms.js, gallery.js, tracking.js
+│   └── img/hero/, tipos/, mv/, company/, proyectos/, fleet/, logo/…   ← WebP generados
+├── img/                  ← fotos originales entregadas por el cliente (no se tocan); las del 2026-11-25 en img/images_nuevas_cliente/
+└── tools/build.py, imagenes.py, mapa.py
+```
+
+## Modo revisión / publicación
+
+`"modo"` en `datos/sitio.json`:
+
+- `revision` (actual): aviso amarillo arriba, etiquetas «Por confirmar» / «Texto provisional» / «Pendiente»,
+  notas sobre lo que falta, `noindex` y `robots.txt` bloqueando buscadores.
+- `publicacion`: se omite todo lo que tenga `confirmado: false`, `aprobado: false` o `enFlota: false`, y los
+  campos vacíos. Las secciones que quedan sin contenido desaparecen (p. ej. la flota muestra un aviso para
+  escribir; Nosotros queda solo con «Quiénes somos» mientras la misión, la visión, etc. no estén aprobadas).
+
+## Configurar datos de la empresa (`datos/sitio.json`)
+
+### Datos entregados por el cliente (2026-11-18)
+
+| Dato | Dónde está en `datos/` | Dónde se ve |
+|---|---|---|
+| Razón social actual: Compañía Transportadora e Inversiones de Colombia (sin tipo societario) | `sitio.json` → `marca.razonSocial` | Footer, © y JSON-LD (`legalName`) |
+| Inicio en 2019 como Logística y Transportes TRANSFER; cambio de razón social en 2025; 7 años | `marca.fundacion`, `marca.razonAnterior`, `institucional.historia` (con `hitos`) | Barra superior, introducción del inicio, «Nuestra historia» con línea de tiempo en Nosotros. Los años se calculan con el año actual (`{anios}`) |
+| Flota propia y tercerizada: turbos, sencillos, tractomulas | `flota.json` (`enFlota: true` en esos tres) | Flota, carrusel del inicio. Sin cantidades ni capacidades |
+| GPS 24/7, pólizas de seguro de mercancía, conductores capacitados | `sitio.json` → `respaldo` | Inicio («Nuestra flota y respaldo»), Nosotros, Flota, Rastrear envío, «¿Por qué elegirnos?» |
+| Clientes: empresas comerciales, industrias, distribuidores, personas naturales | `sitio.json` → `clientes` | Inicio («A quién atendemos», junto a los sectores) |
+
+Ojo: la flota confirmada no incluye camas bajas, plataformas ni remolques modulares, pero el sitio (por el brief) ofrece
+carga pesada, sobredimensionada y maquinaria amarilla. Confirmar si esos servicios se prestan con flota tercerizada.
+
+### Cambios pedidos por el cliente (2026-11-19, `PAGINA WEB CTICOL.docx`)
+
+| Pedido | Cómo quedó |
+|---|---|
+| Botón de WhatsApp que diga «Contáctanos» y despliegue las dependencias | `wa_float()` en `tools/build.py` + `assets/js/contact.js`: panel con Logística o despachos (José David, 316 473 2031), Contabilidad (Helena, 320 210 4726), PQRS (Fredy, 315 059 6460) y Tesorería (Nora, 316 010 2957). Datos en `sitio.json` → `contacto.whatsapp` |
+| «Solicitar cotización» con mensaje inicial y encuesta breve (tipo de carga y ciudad) | Encuesta en el panel; al continuar abre WhatsApp de la línea con `cotizaciones: true` con el mensaje y las respuestas. Opciones en `sitio.json` → `tiposCarga` |
+| Unificar una sola opción de cotización | Todos los botones «Solicitar cotización» (header, slider, franjas, servicios, tarjetas) abren la misma encuesta (`cotizar()` en `build.py`, atributo `data-quote-open`). El formulario largo de Contacto se reemplazó por la misma encuesta; se eliminó `forms.js` y `formEndpoint` |
+| Quitar el número telefónico | Se quitó el 311 573 4776 de header, menú, franjas, servicios, footer, rastreo y JSON-LD. También salió la línea de Despachos 317 300 4381, que no aparece en la lista nueva del cliente |
+| Frases del sitio | `sitio.json` → `lemas` (la primera es `marca.lema`): slider, banners de Nosotros/Flota/Contacto/Proyectos, franja final y footer |
+| Inicio global con una foto por servicio y Flota propia / tercerizada | Sección «Lo que transportamos» (`sitio.json` → `cargas`, fotos en `assets/img/cargas/`) |
+| Misión y visión modificadas | `institucional.mision` / `vision` con `aprobado: true` y razón social con S.A.S. |
+| Fotos de los vehículos XID909, UAN016, XIC300, SVA354, XLC494 en Flota | Sección «Nuestra flota propia» (`flota.json` → `propia`). SVA354 y XLC494 no se leen en ninguna foto (`placasSinFoto`, aviso solo en revisión) |
+| Fotos de la flota propia operando en Proyectos | `proyectos.json` con 18 fotos propias (cargue, descargue, en ruta), `demostracion: false` |
+
+Las fotos del cliente están en `img/cliente/` con nombres cortos (placa o contenido; `terc-*` = flota tercerizada).
+
+### Cambios pedidos por el cliente (2026-11-25, `pagina web cticol 2.docx`)
+
+| Pedido | Cómo quedó |
+|---|---|
+| Portada: mismo texto, otra foto, sin lo del recuadro | 3 diapositivas con los mismos títulos, sin párrafo, botones ni pestañas (quedan flechas y pausa). Fotos: «FOTO PORTADA PRINCIPAL», la Kenworth XID909 y «PAGINA PRINCIPAL 3» (`HERO` en `build.py`) |
+| Quitar WhatsApp de logística y correo de la barra superior, y el botón «Solicitar cotización» del header | Quitados (header y menú móvil). Para cotizar queda el botón «Contáctanos» |
+| Logo en lugar de la palabra CTICOL; «Transporte de carga» → «Confianza y respaldo» | Descriptor cambiado. **Falta el archivo del logo**: póngalo en `assets/img/logo/` y su nombre en `marca.logo`; header y footer lo usan solos (`marca_html()`) |
+| Quitar «Flota propia / tercerizada» de las tarjetas; incluir carga líquida | Sin insignias ni leyenda; «Carga líquida» agregada a la franja de tipos de carga |
+| «Lo que transportamos» → «Movemos lo que impulsa tu negocio», con las fotos nuevas | 8 tarjetas con las fotos `T *.png` (`sitio.json` → `cargas`, fotos en `assets/img/tipos/`). Se quitó la cuadrícula «Nuestros servicios» del inicio |
+| WhatsApp: quitar los nombres; mensajes para PQRS y para las demás áreas | Sin nombres en el panel ni en el footer. Al elegir una dependencia el panel muestra el mensaje de bienvenida del cliente y pide la solicitud (PQRS: manifiesto, placa y caso); al continuar abre WhatsApp con todo escrito y, en PQRS, muestra el mensaje de cierre. Textos en `sitio.json` → `mensajesWhatsapp`. **Para que WhatsApp los envíe solo** hay que configurarlos en WhatsApp Business (mensaje de bienvenida / respuestas rápidas) de cada número: un sitio estático no puede |
+| Franja final: quitar texto y botón, en todas las páginas | `cta_band()` deja solo la frase «Llevamos tu carga a su destino, con respaldo y confianza.» |
+| «Nosotros» → «Quiénes somos», con el texto nuevo | Menú, banner y título cambiados; texto del cliente en `institucional.quienesSomos` (la frase de cierre es el título de la sección); foto «QUINES SOMOS» |
+| Misión y visión, una por página, texto de frente y más fotos de vehículos y cargas | `mision.html` y `vision.html` (`MV_PAGINAS`/`MV_FOTOS` en `build.py`): texto a todo el ancho y 6 fotos debajo (la foto del cliente + vehículos y cargas distintos). `mision-vision.html` se borra al generar |
+| Servicios: quitar el submenú, mismos tipos de carga que los servicios, los 6 servicios nuevos | `servicios.json` con contenedores, granel, líquida, suelta y mercancía seca, maquinaria y carga pesada, extra dimensionada (textos del cliente). Sin submenú ni fichas individuales (se borran al generar); la encuesta de cotización ofrece esos mismos 6 tipos. Banner «SEERVICIOS PRINCIPAL» |
+| Quitar «Nuestra flota» y «Contacto» del menú; quitar cotizar en Proyectos y al final de Servicios | Páginas `flota.html` y `contacto.html` retiradas (`RETIRADAS` en `build.py`); el inicio conserva el carrusel de tipos de vehículo sin enlace a Flota |
+
+Las fotos nuevas son pequeñas (412 a 1217 px de ancho): en la portada a 1920 px y en el banner de Servicios se ven algo
+suaves detrás del sombreado. Conviene pedir los originales en mayor tamaño. En el banner de Misión se difuminó el
+surtidor con la marca de la estación (`tapar` en `tools/imagenes.py`).
+
+### Rastrear envío
+
+Botón amarillo en la barra superior (todas las páginas), en el menú móvil y en el footer. La plataforma de rastreo
+está en desarrollo, así que `rastreo.url` está vacío y el botón lleva a `rastreo.html`: ahí el cliente escribe su
+número de remesa/manifiesto y su nombre, y se abre WhatsApp de Despachos (317 300 4381) con la consulta escrita.
+Cuando la plataforma esté lista, ponga su URL (`https://…`) en `rastreo.url` y ejecute `tools/build.py`: todos los
+botones abrirán la plataforma directamente (`rastreo.html` queda con un botón hacia ella).
+
+- **Teléfono del header**: `contacto.telefonoPrincipal` (`numero` con indicativo 57, solo dígitos; `mostrar` es el texto visible).
+- **WhatsApp**: `contacto.whatsapp`. La línea con `"cotizaciones": true` recibe el botón flotante, los botones
+  «Cotizar por WhatsApp» y el formulario. El mensaje inicial está en `whatsappMensaje`.
+- **Correo, dirección, ciudad, horario**: vacíos se ocultan. Con `direccion` y `mapaUrl` (URL `https://` de
+  inserción de Google Maps) aparece el mapa en Contacto.
+- **Redes sociales**: `redes` → `facebook`, `instagram`, `linkedin`, `youtube`, `tiktok`, `twitter-x` (URL completa
+  `https://…`). Los iconos salen en el footer («Síganos»), en Contacto y al final del menú móvil, junto con el de
+  WhatsApp (línea de cotizaciones). Con URL son enlaces que abren en pestaña nueva; vacías, en modo revisión se ven
+  atenuadas («Por configurar») y al publicar se omiten.
+- **Razón social, NIT, dominio**: `marca`. Con `dominio` (p. ej. `https://www.ejemplo.com`, sin barra final) se
+  generan canonical, `og:url`, `og:image`, el logo del JSON-LD y un `sitemap.xml` válido. **Sin dominio, el
+  sitemap lleva `https://DOMINIO-POR-CONFIGURAR`**: configúrelo antes de publicar.
+- **Misión y visión** tienen página propia (`mision-vision.html`, en el submenú de Nosotros y en el footer);
+  Nosotros enlaza a ella. Si ninguna de las dos está aprobada, al publicar la página no se genera y desaparece
+  del menú.
+- **Mapa de Google (Contacto, sección «Dónde estamos»)**: hoy muestra una **ubicación de prueba**
+  (`contacto.mapaPrueba`: Parque Santander, Bucaramanga) con un aviso de que no es la dirección de la empresa;
+  solo aparece en modo revisión. Para la dirección real: llene `direccion`, `ciudad` y `mapaUrl` (en Google Maps:
+  Compartir → Insertar un mapa → copiar solo la URL del `src`, o `https://maps.google.com/maps?q=<dirección>&z=16&output=embed`)
+  y ponga `mapaPrueba.activo` en `false`. La política de privacidad ya menciona las cookies de Google Maps.
+- **Textos institucionales**: `institucional.*`. Misión, visión, valores, compromiso y filosofía son
+  **textos provisionales** escritos para la demo (`aprobado: false`); la historia está vacía porque no se
+  inventa. Al aprobarlos, ponga `aprobado: true`.
+- **Cobertura**: las 16 ciudades vienen del mapa que llegó con las fotos (`img/mapa-ciudades-cliente.jpeg`); no se sabe si
+  son de CTICOL, por eso `confirmado: false`. `rutas` está vacío: no se dibujan rutas hasta tenerlas.
+- **Google Analytics 4 / Search Console**: `analitica.ga4` (`G-XXXXXXX`) y `analitica.searchConsole` (código de
+  la meta de verificación). Vacíos no se inserta nada.
+
+Servicios (`datos/servicios.json`): cada elemento de `caracteristicas` o `soluciones` puede ser texto o
+`{"texto": …, "confirmado": false}`. Las modalidades concretas que la empresa no ha confirmado (carga
+consolidada, permisos, escoltas, remolques modulares, puertos…) están marcadas así.
+
+Flota (`datos/flota.json`): `capacidad` y `ficha` (lista `"Dato: valor"`) solo se muestran si se llenan.
+Hoy todos los vehículos tienen `enFlota: false`.
+
+## Formulario de cotización
+
+`contacto.html#cotizar` (sección anterior, ya reemplazada por la encuesta de WhatsApp) validaba en el navegador (errores junto a cada campo, resumen con enlaces y foco en el
+primer error) y **no simula envíos**:
+
+- **WhatsApp (siempre, con `formWhatsapp: true`)**: al presionar «Solicitar cotización» se abre WhatsApp con
+  la solicitud escrita (nombre, empresa, teléfono, correo, servicio, origen, destino, carga y mensaje) dirigida a
+  la línea con `cotizaciones: true` (hoy Comercial 316 473 2031). Debajo del botón se avisa que esto ocurrirá.
+  Un sitio estático **no puede enviar el mensaje solo**: el cliente presiona «Enviar» en WhatsApp. Para que llegue
+  sin intervención haría falta un backend con la API de WhatsApp Business.
+- **Servidor (`formEndpoint`, `https://…`)**: si se configura, además se hace un POST JSON y solo se confirma
+  «Recibimos su solicitud» si responde 2xx; si falla, se dice y la copia por WhatsApp sigue disponible.
+- Sin WhatsApp ni endpoint: dice que no se envió y ofrece copiar el resumen.
+
+Los enlaces `contacto.html?servicio=<id>#cotizar` preseleccionan el servicio.
+
+## Imágenes
+
+`python3 tools/imagenes.py` convierte las fotos de `img/` en WebP de varios anchos (`assets/img/<carpeta>/<nombre>-<ancho>.webp`)
+según el `MANIFIESTO`. Para cambiar una foto: ponga el original en `img/`, edite su entrada y ejecute el
+script y luego `tools/build.py` (que lee los anchos disponibles para `srcset`, `width` y `height`).
+`tapar` desenfoca zonas (en fracciones del original): se usó para ocultar nombres de otras transportadoras
+visibles en tres fotos (`--ver` guarda las fotos tapadas en `tools/_revision/` para revisarlas).
+
+Sobre las fotos entregadas (la del camión turbo, `img/unsplash-turbo-yFXmbinYr0Y.jpg`, es de Unsplash: crédito en `assets/img/CREDITOS.md`):
+- **Son de referencia**, no de CTICOL; la galería lo dice explícitamente (`demostracion: true` en
+  `proyectos.json`). Confirme los derechos de uso antes de publicar y reemplácelas por fotos propias.
+- No se usaron `img7.jpeg` (marca de agua de otra empresa de logística) ni `img9.jpeg` (camión rotulado de
+  otra transportadora); `img11.jpeg` se usa con los logotipos desenfocados.
+- Siguen visibles marcas de fabricantes de los equipos (Caterpillar, John Deere, Scania, Kenworth).
+- Varias fotos parecen generadas con IA (`img2/img3`, `img4`, `carga-general-ia.jpeg`); a esta última se le recortó la marca de agua.
+- El hero usa fotos de 1200 a 2048 px: a 1920 px la de carga sobredimensionada (1200 px) se ve algo suave; conviene una foto propia de 2000 px o más.
+
+El mapa de Colombia sale de Natural Earth (dominio público) con `tools/mapa.py` (instrucciones en el script).
+
+## Publicar
+
+1. Completar en `datos/sitio.json`: `dominio`, razón social, NIT, dirección, horario, redes; aprobar o
+   reemplazar los textos institucionales; confirmar servicios, flota y cobertura.
+2. Poner `"modo": "publicacion"` y ejecutar `python3 tools/build.py`.
+3. Subir la carpeta a cualquier hosting estático (sin `datos/`, `tools/` ni `img/` si no se quiere exponer los
+   originales). Configurar `404.html` como página de error.
+4. Dar de alta el sitio en Search Console y enviar `sitemap.xml`.
+5. Al cambiar CSS o JS, subir `VERSION` en `tools/build.py` para invalidar la caché.
+
+## Verificación hecha
+
+Playwright + Chrome headless en 1920, 1440, 1024, 768, 390 y 360 px, en las 18 páginas, en ambos modos:
+sin errores ni advertencias de consola, sin respuestas 4xx/5xx, sin desbordamiento horizontal y sin
+elementos que queden ocultos tras el scroll. Probados también: autoplay del slider (cambia a los 6 s),
+filtros y visor de la galería (teclado y Escape con retorno del foco), validación del formulario con foco en
+el primer error, preselección del servicio y apertura de WhatsApp, y el menú móvil con submenú.

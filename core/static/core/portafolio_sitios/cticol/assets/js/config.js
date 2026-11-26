@@ -1,6 +1,6 @@
 /* Generado por tools/build.py desde datos/sitio.json. No editar a mano. */
 window.CT = {
-  "modo": "publicacion",
+  "modo": "revision",
   "marca": "CTICOL",
   "whatsapp": {
     "numero": "573164732031",
@@ -10,11 +10,11 @@ window.CT = {
   },
   "correo": "c.operaciones@cticol.com",
   "servicios": {
-    "carga-general": "Transporte de carga general",
-    "mercancia-seca": "Transporte de mercancía seca",
-    "carga-pesada": "Transporte de carga pesada",
-    "carga-sobredimensionada": "Transporte de carga sobredimensionada",
-    "maquinaria-pesada": "Transporte de maquinaria pesada",
-    "transporte-especializado": "Transporte especializado"
+    "contenedores": "Transporte de contenedores",
+    "carga-granel": "Transporte de carga a granel",
+    "carga-liquida": "Transporte de carga líquida",
+    "carga-suelta": "Transporte de carga suelta y mercancía seca",
+    "maquinaria-carga-pesada": "Transporte de maquinaria y carga pesada",
+    "carga-extradimensionada": "Transporte de carga extra dimensionada"
   }
 };

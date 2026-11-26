@@ -44,14 +44,16 @@
 
   function entrada(slide) {
     if (!animar || !slide) return;
+    // El párrafo y los botones son opcionales (la portada actual solo lleva etiqueta y título).
     const q = (sel) => slide.querySelector(sel);
     const palabras = slide.querySelectorAll('.hero-title .w > span');
-    gsap.killTweensOf([q('[data-hero="tag"]'), palabras, q('[data-hero="text"]'), q('[data-hero="actions"]')]);
-    gsap.timeline({ defaults: { ease: 'power3.out' } })
-      .fromTo(q('[data-hero="tag"]'), { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: .6 }, .15)
-      .fromTo(palabras, { yPercent: 110 }, { yPercent: 0, duration: .85, stagger: .045 }, .25)
-      .fromTo(q('[data-hero="text"]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7 }, .65)
-      .fromTo(q('[data-hero="actions"]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7 }, .8);
+    const piezas = [q('[data-hero="tag"]'), q('[data-hero="text"]'), q('[data-hero="actions"]')];
+    gsap.killTweensOf(piezas.filter(Boolean).concat(Array.from(palabras)));
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    if (piezas[0]) tl.fromTo(piezas[0], { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: .6 }, .15);
+    if (palabras.length) tl.fromTo(palabras, { yPercent: 110 }, { yPercent: 0, duration: .85, stagger: .045 }, .25);
+    if (piezas[1]) tl.fromTo(piezas[1], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7 }, .65);
+    if (piezas[2]) tl.fromTo(piezas[2], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7 }, .8);
   }
 
   function kenBurns(slide) {

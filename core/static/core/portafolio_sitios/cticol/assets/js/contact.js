@@ -1,7 +1,8 @@
 /*
  * CTICOL — botón «Contáctanos» y encuesta de cotización (única forma de cotizar del sitio).
- *   1. El botón flotante despliega las dependencias (Logística o despachos, Contabilidad, PQRS, Tesorería),
- *      cada una con su enlace de WhatsApp.
+ *   1. El botón flotante despliega las dependencias (Logística o despachos, Contabilidad, PQRS, Tesorería).
+ *      Al elegir una se muestra el mensaje de bienvenida del área y se pide la solicitud (en PQRS, además, el
+ *      número de manifiesto y la placa); al continuar se abre WhatsApp de esa línea con el mensaje escrito.
  *   2. «Solicitar cotización» (en el panel y en todos los botones [data-quote-open] del sitio) abre una
  *      encuesta breve: tipo de carga y ciudad. Al continuar se abre WhatsApp de la línea de cotizaciones
  *      con el mensaje inicial y las respuestas escritas. El sitio no envía nada por su cuenta.
@@ -36,6 +37,9 @@
       }
       const marcado = form.querySelector('input[name="carga"]:checked');
       (marcado ? form.querySelector('input[name="ciudad"]') : form.querySelector('input[name="carga"]')).focus();
+    } else if (nombre.indexOf('area-') === 0) {
+      const campo = panel.querySelector(`[data-wa-step="${nombre}"] input, [data-wa-step="${nombre}"] textarea`);
+      if (campo) campo.focus();
     } else {
       const primero = panel.querySelector('[data-wa-step="menu"] .wa-cta');
       if (primero) primero.focus();
@@ -56,6 +60,11 @@
     panel.addEventListener('click', (ev) => {
       const ir = ev.target.closest('[data-wa-go]');
       if (ir) abrir(ir.dataset.waGo);
+      const area = ev.target.closest('[data-wa-area]');
+      if (area) {
+        ev.preventDefault();
+        abrir(`area-${area.dataset.waArea}`);
+      }
     });
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape' && !panel.hidden) cerrar(true);
@@ -71,6 +80,59 @@
     if (!btn || !panel) return;
     ev.preventDefault();
     abrir('quote', btn.dataset.carga || '');
+  });
+
+  /* 1b. Mensaje a una dependencia --------------------------------------- */
+  document.querySelectorAll('[data-wa-area-form]').forEach((form) => {
+    const campos = Array.from(form.querySelectorAll('input, textarea'));
+    const done = form.querySelector('[data-wa-done]');
+
+    function marcarCampo(campo, invalido) {
+      const err = form.querySelector(`[data-err="${campo.name}"]`);
+      err.textContent = invalido ? err.dataset.msg : '';
+      if (invalido) {
+        campo.setAttribute('aria-invalid', 'true');
+        campo.setAttribute('aria-describedby', err.id);
+      } else {
+        campo.removeAttribute('aria-invalid');
+        campo.removeAttribute('aria-describedby');
+      }
+    }
+
+    campos.forEach((c) => c.addEventListener('input', () => {
+      if (c.value.trim()) marcarCampo(c, false);
+    }));
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      let primero = null;
+      campos.forEach((c) => {
+        const invalido = !c.value.trim();
+        marcarCampo(c, invalido);
+        if (invalido && !primero) primero = c;
+      });
+      if (primero) { primero.focus(); return; }
+
+      const valor = (n) => form.querySelector(`[name="${n}"]`).value.trim();
+      const lineas = [`Hola, ${CT.marca || 'CTICOL'}. Me comunico con ${form.dataset.area}.`, ''];
+      if (form.hasAttribute('data-pqrs')) {
+        lineas.push(`• Número de manifiesto: ${valor('manifiesto')}`, `• Placa del vehículo: ${valor('placa').toUpperCase()}`, `• Mi caso: ${valor('detalle')}`);
+      } else {
+        lineas.push(valor('detalle'));
+      }
+      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lineas.join('\n'))}`, '_blank', 'noopener');
+
+      // Mensaje de cierre del cliente (PQRS) una vez escrita la solicitud.
+      if (done && done.dataset.cierre && !done.firstChild) {
+        const burbuja = document.createElement('p');
+        burbuja.className = 'wa-bubble';
+        done.dataset.cierre.split('\n').forEach((linea, i) => {
+          if (i) burbuja.appendChild(document.createElement('br'));
+          burbuja.appendChild(document.createTextNode(linea));
+        });
+        done.appendChild(burbuja);
+      }
+    });
   });
 
   /* 2. Encuesta --------------------------------------------------------- */

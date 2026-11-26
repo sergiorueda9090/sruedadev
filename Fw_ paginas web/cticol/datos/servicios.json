@@ -1,0 +1,59 @@
+{
+  "_ayuda": "Los 6 servicios del documento del cliente «pagina web cticol 2.docx» (2026-11-25). Se muestran todos en servicios.html (sin páginas individuales ni submenú); cada uno tiene su ancla servicios.html#<id>. «corto» es también la opción de la encuesta de cotización. La foto es la ruta sin ancho ni extensión dentro de assets/img/.",
+  "servicios": [
+    {
+      "id": "contenedores",
+      "nombre": "Transporte de contenedores",
+      "corto": "Contenedores",
+      "icono": "stack",
+      "foto": "tipos/contenedores",
+      "fotoAlt": "Tractomula roja con contenedor junto a una grúa en un patio portuario de contenedores",
+      "resumen": "Movilización de contenedores de importación y exportación mediante equipos portacontenedores, con coordinación de operaciones portuarias y entregas en destino."
+    },
+    {
+      "id": "carga-granel",
+      "nombre": "Transporte de carga a granel",
+      "corto": "Carga a granel",
+      "icono": "minecart-loaded",
+      "foto": "tipos/granel",
+      "fotoAlt": "Plataforma de volteo levantando un semirremolque durante el descargue de granel",
+      "resumen": "Transporte de materiales sólidos a granel mediante vehículos y equipos adecuados para operaciones de cargue y descargue por volteo."
+    },
+    {
+      "id": "carga-liquida",
+      "nombre": "Transporte de carga líquida",
+      "corto": "Carga líquida",
+      "icono": "droplet",
+      "foto": "tipos/liquida",
+      "fotoAlt": "Tractomula azul con carrotanque de acero en una vía de montaña",
+      "resumen": "Movilización de productos líquidos mediante carrotanques, de acuerdo con las características del producto y los requisitos de seguridad de cada operación."
+    },
+    {
+      "id": "carga-suelta",
+      "nombre": "Transporte de carga suelta y mercancía seca",
+      "corto": "Carga suelta y mercancía seca",
+      "icono": "box-seam",
+      "foto": "tipos/suelta",
+      "fotoAlt": "Tractomula amarilla con plataforma cargada de big bags blancos",
+      "resumen": "Transporte de materiales, productos empacados, estibas, bultos, tuberías y mercancía industrial en vehículos de estacas, plataformas o equipos carpados."
+    },
+    {
+      "id": "maquinaria-carga-pesada",
+      "nombre": "Transporte de maquinaria y carga pesada",
+      "corto": "Maquinaria y carga pesada",
+      "icono": "truck-flatbed",
+      "foto": "tipos/maquinaria",
+      "fotoAlt": "Cargador de llantas amarillo asegurado sobre una cama baja",
+      "resumen": "Traslado de maquinaria amarilla, equipos industriales, excavadoras, cargadores y estructuras de gran peso mediante plataformas y camas bajas."
+    },
+    {
+      "id": "carga-extradimensionada",
+      "nombre": "Transporte de carga extra dimensionada",
+      "corto": "Carga extra dimensionada",
+      "icono": "arrows-angle-expand",
+      "foto": "tipos/extradimensionada",
+      "fotoAlt": "Tractomula roja con aviso de carga larga transportando un módulo industrial de gran tamaño",
+      "resumen": "Operaciones especiales para cargas que superan las dimensiones convencionales, con planificación de rutas, evaluación de restricciones y coordinación de permisos cuando sean requeridos."
+    }
+  ]
+}

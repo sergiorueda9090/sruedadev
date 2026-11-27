@@ -40,7 +40,7 @@ C = S['contacto']
 DOMINIO = MARCA['dominio'].rstrip('/')
 ANIO = datetime.date.today().year
 ANIOS = ANIO - MARCA['fundacion'] if MARCA.get('fundacion') else None
-VERSION = '12'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
+VERSION = '18'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
 
 CDN = {
     'bootstrap': ('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
@@ -121,6 +121,12 @@ def img(base, alt, sizes='100vw', cls='', carga='lazy', extra=''):
             f'width="{w}" height="{h}" alt="{e(alt)}" loading="{carga}" decoding="async"{prioridad}{extra}>')
 
 
+def ancho_alto(base):
+    """Proporción real de la foto («1600 / 1200»): el marco del banner la usa para mostrarla completa, sin recortes."""
+    w, h = tamano(variantes(base)[-1][1])
+    return f'{w} / {h}'
+
+
 def img_src(base, minimo=960):
     vs = variantes(base)
     return f"assets/img/{base}-{next((a for a, _ in vs if a >= minimo), vs[-1][0])}.webp"
@@ -182,13 +188,15 @@ MV_FOTOS = {
                ('mv/cargue-granel', 'Tractomula de CTICOL durante el cargue de granel bajo techo'),
                ('mv/uan016-05', 'Tractomula de placa UAN016 con semirremolque carpado en una vía destapada'),
                ('mv/terc-carpada', 'Tractomula Kenworth con semirremolque carpado en una bodega'),
-               ('mv/xid909-volteo', 'Tractomula de placa XID909 en la plataforma de volteo de noche')],
+               ('mv/xid909-volteo', 'Tractomula de placa XID909 en la plataforma de volteo de noche'),
+               ('mv/tractomula-01', 'Tractomula azul con semirremolque carpado en una carretera bajo cielo despejado')],
     'vision': [('mv/vision', 'Tractomula azul con carrotanque en una carretera al atardecer'),
                ('mv/descargue-02', 'Tractomulas de CTICOL en la plataforma de descargue de granel'),
                ('mv/tractomula-bodega', 'Tractomula de CTICOL con semirremolque carpado frente a una bodega'),
                ('mv/terc-maquinaria', 'Camión de plataforma transportando una retroexcavadora amarilla'),
                ('mv/noche-estacion', 'Tractomula de CTICOL con semirremolque carpado en una estación de servicio de noche'),
-               ('mv/uan016-06', 'Tractomula de placa UAN016 con semirremolque carpado en un patio')],
+               ('mv/uan016-06', 'Tractomula de placa UAN016 con semirremolque carpado en un patio'),
+               ('mv/uan016-03', 'Tractomula azul de placa UAN016 con semirremolque carpado en un patio destapado')],
 }
 
 def anios(texto):
@@ -239,13 +247,16 @@ LOGO = ('<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusabl
         '</svg>')
 
 
-def marca_html():
+def marca_html(pie=False):
     """Marca del header y del footer. Con `marca.logo` (archivo en assets/img/logo/) se muestra el logo de la empresa
-    en lugar del símbolo y la palabra; el descriptor («Confianza y respaldo») sigue debajo."""
-    logo = MARCA.get('logo', '')
+    en lugar del símbolo y la palabra. En el footer se usa `marca.logoPie` (logo completo con razón social y «Transfer»),
+    que en el header no se leería a 50 px de alto."""
+    logo = MARCA.get('logoPie') if pie and MARCA.get('logoPie') else MARCA.get('logo', '')
     if logo and (IMG / 'logo' / logo).is_file():
-        return (f'<a class="brand brand--logo" href="index.html"><img class="brand-logo" src="assets/img/logo/{e(logo)}" '
-                f'alt="{e(MARCA["nombre"])}, ir al inicio" height="44"><small class="brand-desc">{e(MARCA["descriptor"])}</small></a>')
+        w, h = tamano(IMG / 'logo' / logo)
+        alto = 132 if pie else 50
+        return (f'<a class="brand brand--logo{" brand--pie" if pie else ""}" href="index.html"><img class="brand-logo" src="assets/img/logo/{e(logo)}" '
+                f'alt="{e(MARCA["nombre"])}, ir al inicio" width="{round(w * alto / h)}" height="{alto}"></a>')
     return (f'<a class="brand" href="index.html" aria-label="{e(MARCA["nombre"])}, ir al inicio">{LOGO}<span class="brand-text">'
             f'<strong>{e(MARCA["nombre"])}</strong><small>{e(MARCA["descriptor"])}</small></span></a>')
 
@@ -266,11 +277,8 @@ def header(activo):
                 f'<ul class="sub" id="sub-{clave}">{lis}</ul></li>')
         else:
             items.append(f'<li><a href="{href}"{actual}>{nombre}</a></li>')
-    aviso = ''
-    if REVISION:
-        aviso = ('<div class="review-bar" role="note"><div class="container">'
-                 '<strong>Modo revisión.</strong> Lo marcado «Por confirmar» o «Texto provisional» se oculta al publicar. '
-                 'Las fotos son de referencia.</div></div>')
+    # La barra amarilla «Modo revisión» se quitó por pedido del cliente (2026-11-26); el modo revisión sigue
+    # mostrando las etiquetas «Por confirmar» / «Texto provisional» y bloqueando buscadores.
     # El WhatsApp de logística y el correo salieron de la barra superior por pedido del cliente (2026-11-25).
     info = []
     if ANIOS:
@@ -279,7 +287,6 @@ def header(activo):
               + rastreo_link('topbar-track', '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Rastrear envío')
               + '</div></div>')
     return f'''<a class="skip-link" href="#contenido">Saltar al contenido</a>
-{aviso}
 {topbar}
 <header class="site-header" data-header>
   <div class="container header-row">
@@ -327,10 +334,8 @@ def redes_html(cls=''):
                      f'<i class="bi bi-whatsapp" aria-hidden="true"></i><span class="visually-hidden">WhatsApp de {e(MARCA["nombre"])} (se abre en una pestaña nueva)</span></a></li>')
     if not items:
         return ''
-    nota = ''
-    if REVISION and configuradas < len(REDES):
-        nota = '<p class="social-note">Los iconos atenuados se activan al configurar su URL en <code>datos/sitio.json</code> → <code>redes</code>.</p>'
-    return f'<ul class="social {cls}" aria-label="Redes sociales">{"".join(items)}</ul>{nota}'
+    # La nota «Los iconos atenuados se activan…» se quitó por pedido del cliente (2026-11-26).
+    return f'<ul class="social {cls}" aria-label="Redes sociales">{"".join(items)}</ul>'
 
 
 def contacto_lineas(cls='foot-contact'):
@@ -368,7 +373,7 @@ def footer():
   <div class="hazard" aria-hidden="true"></div>
   <div class="container foot-grid">
     <div class="foot-col foot-brand">
-      {marca_html()}
+      {marca_html(pie=True)}
       {f'<p class="foot-lema">{e(MARCA["lema"])}</p>' if MARCA.get('lema') else ''}
       <p>{e(MARCA['resumen'])}</p>
       {f'<p class="foot-muted">{e(legal_id)}</p>' if legal_id else ''}
@@ -505,7 +510,7 @@ def jsonld_org():
     }
     if DOMINIO:
         org['url'] = DOMINIO + '/'
-        org['logo'] = DOMINIO + '/assets/img/logo/cticol.svg'
+        org['logo'] = DOMINIO + ('/assets/img/logo/cticol-original.png' if (IMG / 'logo' / 'cticol-original.png').is_file() else '/assets/img/logo/cticol.svg')
     if MARCA['nit']:
         org['taxID'] = MARCA['nit']
     if MARCA['razonSocial']:
@@ -551,7 +556,10 @@ def head(archivo, titulo, descripcion, og_img, extra_css='', extra_head='', json
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0B1928">
   {gsc}
-  <link rel="icon" href="assets/img/logo/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/logo/favicon.ico" sizes="48x48">
+  <link rel="icon" href="assets/img/logo/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="assets/img/logo/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/img/logo/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -602,14 +610,19 @@ def pagina(archivo, titulo, descripcion, activo, cuerpo, og_img='assets/img/hero
 
 
 def banner(titulo, lede, foto, alt, migas, pos='center'):
+    """Banner de las páginas internas (2026-11-26, a pedido del cliente): la foto llena el banner de borde a borde
+    (arriba, abajo y derecha) y se funde con el navy a la izquierda, donde va el título. Ocupa ~70 % del ancho para
+    que el vehículo se vea completo sin un banner gigante. En móvil la foto va arriba a todo el ancho, completa,
+    y el título debajo. `pos` = object-position (centrada por defecto)."""
     rastro = ''.join(f'<li><a href="{h}">{e(n)}</a></li>' for h, n in migas)
-    return f'''<section class="page-banner">
-  {img(foto, alt, sizes='100vw', cls='page-banner-img', carga='eager', extra=f' style="object-position:{pos}"')}
-  <div class="page-banner-shade" aria-hidden="true"></div>
+    return f'''<section class="page-banner" style="--ar: {ancho_alto(foto)}">
+  <figure class="page-banner-photo">{img(foto, alt, sizes='(min-width: 992px) 72vw, 100vw', carga='eager', extra=f' style="object-position:{pos}"')}</figure>
   <div class="container page-banner-inner">
-    <nav class="crumbs" aria-label="Ruta de navegación"><ol><li><a href="index.html">Inicio</a></li>{rastro}<li aria-current="page">{e(titulo)}</li></ol></nav>
-    <h1 class="page-title">{e(titulo)}</h1>
-    {f'<p class="page-lede">{e(lede)}</p>' if lede else ''}
+    <div class="page-banner-text">
+      <nav class="crumbs" aria-label="Ruta de navegación"><ol><li><a href="index.html">Inicio</a></li>{rastro}<li aria-current="page">{e(titulo)}</li></ol></nav>
+      <h1 class="page-title">{e(titulo)}</h1>
+      {f'<p class="page-lede">{e(lede)}</p>' if lede else ''}
+    </div>
   </div>
 </section>'''
 
@@ -781,7 +794,7 @@ def pag_inicio():
       <div class="col-lg-5">
         <div class="porque-aside">
           {sec_head('¿Por qué elegirnos?', 'Lo que puede esperar de nosotros en cada viaje, sin promesas que no podamos demostrar.', 't-porque')}
-          <figure class="photo-frame photo-frame--short d-none d-lg-block" data-reveal="img">{img('company/patio', 'Tractocamiones blancos con semirremolque cerrado estacionados en un patio', sizes='40vw')}</figure>
+          <figure class="photo-frame photo-frame--short d-none d-lg-block" data-reveal="img">{img('company/porque-elegirnos', 'Dos tractomulas azules con semirremolque carpado en una carretera junto a un separador con jardín', sizes='40vw')}</figure>
         </div>
       </div>
       <div class="col-lg-7"><ul class="reasons">{porque_items}</ul></div>
@@ -883,12 +896,13 @@ def bloque_pend(titulo, aprobado):
 def pag_nosotros():
     inst = S['institucional']
     qs = inst['quienesSomos']
-    partes = [banner('Quiénes somos', S['lemas'][3], 'company/patio',
-                     'Tractocamiones con semirremolque cerrado en un patio', [], pos='center 60%')]
+    # Banner con la foto de las tres tractomulas en el puerto (pedido del cliente 2026-11-26)
+    partes = [banner('Quiénes somos', S['lemas'][3], 'company/quienes-somos-puerto',
+                     'Tres tractocamiones Kenworth de CTICOL, amarillo, rojo y verde, estacionados frente a contenedores en un puerto', [])]
     partes.append(f'''<section class="section" aria-labelledby="t-quienes">
   <div class="container"><div class="row gx-4 gy-5 gx-xl-5 align-items-center">
     <div class="col-lg-6" data-reveal><h2 id="t-quienes">{e(qs.get('lema') or 'Quiénes somos')}</h2>{''.join(f'<p>{e(p)}</p>' for p in qs['texto'])}</div>
-    <div class="col-lg-6"><figure class="photo-frame photo-frame--tall" data-reveal="img">{img('company/quienes-somos', 'Tractomula Kenworth gris de CTICOL estacionada frente a una bodega entre palmas', sizes='(min-width: 992px) 45vw, 100vw')}</figure></div>
+    <div class="col-lg-6"><figure class="photo-frame" data-reveal="img">{img('company/flota-propia', 'Tractomula Kenworth azul de CTICOL con carrocería de estacas al atardecer', sizes='(min-width: 992px) 45vw, 100vw')}</figure></div>
   </div></div>
 </section>''')
     resp = respaldo_html()
@@ -948,7 +962,7 @@ def pag_nosotros():
     partes.append(cta_band())
     return pagina('nosotros.html', f"Quiénes somos | {MARCA['nombre']}",
                   f"Conozca a {MARCA['nombre']}: empresa colombiana de transporte terrestre de carga general, mercancía seca, carga pesada y sobredimensionada.",
-                  'nosotros.html', '\n'.join(partes), og_img='assets/img/company/patio-960.webp')
+                  'nosotros.html', '\n'.join(partes), og_img='assets/img/company/quienes-somos-puerto-983.webp')
 
 
 def pag_mv(clave, archivo, titulo, sub, icono, foto, alt):
@@ -958,8 +972,12 @@ def pag_mv(clave, archivo, titulo, sub, icono, foto, alt):
     nota = '' if b['aprobado'] else ('<p class="note-pend">Texto de prueba pendiente de aprobación de la empresa. '
                                      f'Edítelo en <code>datos/sitio.json</code> → <code>institucional.{clave}</code> y ponga <code>aprobado: true</code>.</p>')
     parrafos = ''.join(f'<p>{e(x)}</p>' for x in (b['texto'] if isinstance(b['texto'], list) else [b['texto']]))
+    lista_fotos = MV_FOTOS.get(clave, [])
+    principal = lista_fotos[0] if lista_fotos else None  # foto de la página entregada por el cliente (2026-11-26)
     fotos = ''.join(f'<li data-reveal-item><figure class="photo-frame">{img(f, a, sizes="(min-width: 992px) 31vw, (min-width: 576px) 46vw, 100vw")}</figure></li>'
-                    for f, a in MV_FOTOS.get(clave, []))
+                    for f, a in lista_fotos[1:])
+    destacada = (f'<figure class="mv-feature photo-frame" data-reveal="img">{img(principal[0], principal[1], sizes="(min-width: 992px) 30vw, 100vw")}</figure>'
+                 if principal else '')
     otra = next(((a, t) for k, a, t, *_ in MV_PAGINAS if k != clave and mv_visible(k)), None)
     enlaces = [('nosotros.html', 'building', 'Quiénes somos')]
     if otra:
@@ -969,13 +987,16 @@ def pag_mv(clave, archivo, titulo, sub, icono, foto, alt):
   <h2 id="t-mv-mas" class="h-small">Siga conociendo {e(MARCA['nombre'])}</h2>
   <ul class="other-svc other-svc--3">{''.join(f'<li><a href="{h}"><i class="bi bi-{i}" aria-hidden="true"></i>{e(n)}</a></li>' for h, i, n in enlaces)}</ul>
 </div></section>'''
-    cuerpo = f'''{banner(titulo, sub + '.', foto, alt, [('nosotros.html', 'Quiénes somos')], pos='center 55%')}
+    cuerpo = f'''{banner(titulo, sub + '.', foto, alt, [('nosotros.html', 'Quiénes somos')], pos='center 62%' if clave == 'mision' else 'center')}
 <section class="section" aria-labelledby="t-{clave}"><div class="container">
-  <div class="mv-front" data-reveal>
-    <h2 id="t-{clave}" class="visually-hidden">{titulo}</h2>
-    {bloque_pend(titulo, b['aprobado'])}
-    {parrafos}
-    {nota}
+  <div class="mv-front{' mv-front--foto' if destacada else ''}">
+    <div class="mv-text" data-reveal>
+      <h2 id="t-{clave}" class="visually-hidden">{titulo}</h2>
+      {bloque_pend(titulo, b['aprobado'])}
+      {parrafos}
+      {nota}
+    </div>
+    {destacada}
   </div>
   {f'<ul class="mv-photos" aria-label="Nuestros vehículos en operación">{fotos}</ul>' if fotos else ''}
 </div></section>
@@ -998,7 +1019,7 @@ def pag_servicios():
       <div class="btn-row">{cotizar('btn-cta', carga=s['id'])}</div>
     </div>
   </article>''')
-    cuerpo = f'''{banner('Servicios', 'Transporte terrestre de contenedores, granel, carga líquida, carga suelta, maquinaria y carga extra dimensionada.', 'company/servicios', 'Camión sencillo blanco con carrocería de estacas cargando tubería en una bodega', [], pos='center 45%')}
+    cuerpo = f'''{banner('Servicios', 'Transporte terrestre de contenedores, granel, carga líquida, carga suelta, maquinaria y carga extra dimensionada.', 'company/servicios', 'Tractomula Kenworth azul con plataforma carpada en una carretera de montaña al atardecer', [], pos='center 60%')}
 <nav class="svc-jump" aria-label="Servicios en esta página"><div class="container"><ul>{chips}</ul></div></nav>
 <section class="section" aria-label="Catálogo de servicios"><div class="container svc-rows">{''.join(filas)}</div></section>
 {cta_band()}'''
@@ -1030,7 +1051,7 @@ def pag_proyectos():
         aviso = ('<div class="demo-note" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><p><strong>Galería de referencia.</strong> '
                  f'Estas fotografías son de demostración y no corresponden a operaciones realizadas por {e(MARCA["nombre"])}. '
                  'Se reemplazarán por fotografías propias de la empresa.</p></div>')
-    cuerpo = f'''{banner('Proyectos y galería', 'Nuestros vehículos en operación: cargue, descargue y viajes por las carreteras del país.', 'company/en-ruta', 'Tractomula de CTICOL con plataforma carpada cruzando un puente sobre un río', [], pos='center 60%')}
+    cuerpo = f'''{banner('Proyectos y galería', 'Nuestros vehículos en operación: cargue, descargue y viajes por las carreteras del país.', 'company/en-ruta', 'Tractomula de CTICOL con plataforma carpada cruzando un puente sobre un río', [])}
 <section class="section" aria-labelledby="t-galeria"><div class="container">
   {sec_head('Galería', S['lemas'][3] + ' Fotos de nuestra flota propia; seleccione una para verla en tamaño completo.', 't-galeria')}
   {aviso}
@@ -1069,7 +1090,7 @@ def pag_cobertura():
         rutas = '<div class="detail-block"><h2>Rutas principales</h2><ul class="check-list">' + ''.join(f'<li>{e(r)}</li>' for r in cob['rutas']) + '</ul></div>'
     elif REVISION:
         rutas = '<div class="detail-block"><h2>Rutas principales <span class="tag-pend">Por confirmar</span></h2><p class="note-pend">La empresa no ha indicado sus rutas principales. No se dibujan rutas en el mapa hasta tenerlas.</p></div>'
-    cuerpo = f'''{banner('Cobertura', 'Transporte de carga por carretera en Colombia.', 'hero/carga-general', 'Tractocamión en una carretera de montaña', [], pos='center 45%')}
+    cuerpo = f'''{banner('Cobertura', 'Transporte de carga por carretera en Colombia.', 'hero/carga-general', 'Tractocamión en una carretera de montaña', [])}
 <section class="section" aria-labelledby="t-zonas"><div class="container">
   <div class="row gx-4 gy-5 gx-xl-5">
     <div class="col-lg-6"><div class="map-panel" data-reveal>{mapa_svg(con, vecinos=False)}<p class="map-src">Contorno: Natural Earth (dominio público).</p></div></div>
@@ -1124,7 +1145,7 @@ def pag_rastreo():
   <p>Estamos construyendo la plataforma para rastrear envíos en línea. Mientras tanto, escríbanos el número de su remesa o manifiesto y le informamos dónde va su carga: nuestros vehículos tienen rastreo GPS 24/7.</p>
   {formulario}
 </div>'''
-    cuerpo = f'''{banner('Rastrear envío', 'Sepa dónde va su carga.', 'hero/carga-general', 'Tractocamión con furgón en una carretera de montaña', [], pos='center 45%')}
+    cuerpo = f'''{banner('Rastrear envío', 'Sepa dónde va su carga.', 'hero/carga-general', 'Tractocamión con furgón en una carretera de montaña', [])}
 <section class="section" aria-label="Consulta de envíos"><div class="container">
   <div class="row gx-4 gy-5 gx-xl-5">
     <div class="col-lg-7">{principal}</div>
@@ -1227,10 +1248,11 @@ def sitemap(paginas):
 
 
 def favicon():
+    """El favicon sale del logo de la empresa (tools/imagenes.py → favicon.ico, favicon-32/192.png, apple-touch-icon.png).
+    Aquí solo se guarda cticol.svg (símbolo del camión), respaldo del JSON-LD si falta el logo."""
     destino = IMG / 'logo'
     destino.mkdir(parents=True, exist_ok=True)
     svg = LOGO.replace(' class="brand-mark"', ' xmlns="http://www.w3.org/2000/svg"').replace(' aria-hidden="true" focusable="false"', '')
-    (destino / 'favicon.svg').write_text(svg, encoding='utf-8')
     (destino / 'cticol.svg').write_text(svg, encoding='utf-8')
 
 

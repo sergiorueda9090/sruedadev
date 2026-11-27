@@ -142,8 +142,6 @@
   .sectors--values { grid-template-columns: repeat(2, 1fr); }
   .other-svc { grid-template-columns: 1fr 1fr; }
   .dep-list { grid-template-columns: 1fr 1fr; }
-  .page-banner { min-height: 320px; }
-  .page-banner-inner { padding-block: 3.5rem 2.4rem; }
   .lb-inner { padding: 4.5rem .75rem 1.5rem; }
   .lb-prev, .lb-next { top: auto; bottom: 1rem; transform: none; }
   .lb-prev { left: calc(50% - 64px); }
@@ -214,6 +212,19 @@
 }
 @media (max-width: 575.98px) {
   .mv-photos { grid-template-columns: 1fr; }
-  .brand-logo { height: 36px; }
   .brand--logo .brand-desc { display: none; }
+}
+
+/* actualización 2026-11-26: banner apilado y Misión/Visión en una columna */
+@media (max-width: 991.98px) {
+  .page-banner { display: block; min-height: 0; }
+  .page-banner-photo { position: relative; width: 100%; aspect-ratio: var(--ar); z-index: auto; }
+  .page-banner-photo img { -webkit-mask-image: none; mask-image: none; }
+  .page-banner-photo::after { background: linear-gradient(0deg, var(--navy) 0%, rgba(11,25,40,0) 22%); }
+  .page-banner-inner { padding-block: .5rem 2.4rem; }
+  .mv-front--foto { grid-template-columns: 1fr; }
+  .mv-feature { max-width: 420px; }
+}
+@media (max-width: 575.98px) {
+  .brand-logo { height: 40px; }
 }

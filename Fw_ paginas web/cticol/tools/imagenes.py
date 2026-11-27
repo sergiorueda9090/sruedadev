@@ -11,6 +11,8 @@ Cada entrada del MANIFIESTO define:
   recorte (izq, arriba, der, abajo) en fracciones del original, opcional
   tapar   lista de cajas (izq, arriba, der, abajo) en fracciones que se desenfocan:
           se usa para ocultar nombres y logotipos de otras empresas de transporte.
+  pintar  cajas pequeñas que se rellenan con el color promedio de su borde (avisos sobre superficies lisas):
+          queda menos visible que un desenfoque cuando la foto se muestra grande.
 
 Requiere Pillow.
 """
@@ -22,33 +24,21 @@ RAIZ = Path(__file__).resolve().parent.parent
 ORIGEN = RAIZ / 'img'
 SALIDA = RAIZ / 'assets' / 'img'
 
-JJR = 'sobredimensionada.jpeg'
-KLAR = 'carga-general-ia.jpeg'
-U2 = 'patio.jpeg'
 
-# Cajas a desenfocar (marcas de otras empresas visibles en la foto).
-TAPAR_SIRIUS = [(0.555, 0.52, 0.745, 0.635)]
-TAPAR_COL1 = [(0.325, 0.555, 0.44, 0.597), (0.13, 0.55, 0.24, 0.61)]
-
+# Limpieza 2026-11-26: se quitaron del manifiesto (y de assets/img/) las fotos que ya no usa ninguna página.
+# Solo quedan las del sitio actual y las que nombran los vehículos de datos/flota.json (aunque estén ocultos).
 MANIFIESTO = [
-    # Slider principal
+    # Portada y banners de Cobertura / Rastrear envío
     {'origen': 'img4.jpeg', 'destino': 'hero/carga-general', 'anchos': [2048, 1440, 960, 640]},
-    {'origen': 'img3.jpeg', 'destino': 'hero/carga-pesada', 'anchos': [1470, 960, 640]},
-    {'origen': JJR, 'destino': 'hero/sobredimensionada', 'anchos': [1200, 960, 640], 'tapar': TAPAR_SIRIUS},
     # Servicios
-    {'origen': KLAR, 'destino': 'services/carga-general', 'anchos': [960, 640], 'recorte': (0, 0, 0.95, 0.94)},
-    {'origen': 'img6.jpeg', 'destino': 'services/mercancia-seca', 'anchos': [1200, 960, 640]},
+    # Mismo original que el banner de Servicios (el cliente renombró k-lAr….jpeg a servicios.jpeg el 2026-11-26)
+    {'origen': 'servicios.jpeg', 'destino': 'services/carga-general', 'anchos': [960, 640], 'recorte': (0, 0, 0.95, 0.94)},
     {'origen': 'img10.jpeg', 'destino': 'services/carga-pesada', 'anchos': [972, 640]},
-    {'origen': 'col_1.jpeg', 'destino': 'services/carga-sobredimensionada', 'anchos': [1280, 960, 640], 'tapar': TAPAR_COL1},
     {'origen': 'img8.jpeg', 'destino': 'services/maquinaria-pesada', 'anchos': [1188, 960, 640]},
-    {'origen': 'img5.jpeg', 'destino': 'services/transporte-especializado', 'anchos': [880, 640]},
     # Empresa
-    {'origen': U2, 'destino': 'company/patio', 'anchos': [1536, 960, 640]},
-    {'origen': 'col_3.jpeg', 'destino': 'company/municipio', 'anchos': [835, 640]},
-    {'origen': 'img2.jpeg', 'destino': 'company/ruta', 'anchos': [1290, 960, 640]},
+    # company/patio: el cliente borró el original (U2_fKbg….jpeg) el 2026-11-26. Se conservan los WebP ya generados
+    # porque los nombra un vehículo oculto de datos/flota.json; no hay entrada para regenerarlos.
     # Flota
-    {'origen': 'col_4.jpeg', 'destino': 'fleet/tractocamion', 'anchos': [800, 560]},
-    {'origen': 'img1.jpeg', 'destino': 'fleet/camion', 'anchos': [850, 560]},
     # Única foto que no es del cliente: Eirik Skarstein, Unsplash (yFXmbinYr0Y), ver assets/img/CREDITOS.md
     {'origen': 'unsplash-turbo-yFXmbinYr0Y.jpg', 'destino': 'fleet/turbo', 'anchos': [1200, 800, 560], 'recorte': (0.42, 0.14, 1.0, 0.94)},
     {'origen': 'col_2.jpeg', 'destino': 'fleet/cama-baja', 'anchos': [600]},
@@ -58,11 +48,10 @@ MANIFIESTO = [
 
 # Fotos propias entregadas por el cliente el 2026-11-19 (img/cliente/, nombres cortos: placa o contenido).
 # 'cargas/*' = tarjetas «Lo que transportamos» del inicio (flota propia / tercerizada, según el documento del cliente).
-CARGAS = [('contenedor', 'contenedor'), ('granel', 'descargue-02'), ('liquida', 'liquida-tanque'), ('estacas', 'xic300-puerto'),
-          ('maquinaria', 'terc-maquinaria'), ('plataforma', 'terc-plataforma'), ('carpada', 'terc-carpada'), ('acero', 'terc-estacas')]
+CARGAS = [('acero', 'terc-estacas')]  # «Camión sencillo» en datos/flota.json
 MANIFIESTO += [{'origen': f'cliente/{o}.jpeg', 'destino': f'cargas/{d}', 'anchos': [800, 560]} for d, o in CARGAS]
 # Flota propia (placas UAN016, XIC300, XID909) y banners de Flota y Proyectos
-FLOTA_PROPIA = ['xid909-patio', 'uan016-02', 'xic300-01', 'grupo-02', 'uan016-01', 'tractomula-03', 'xid909-carga-01', 'uan016-05', 'grupo-01']
+FLOTA_PROPIA = ['grupo-02']  # «Tractomula» en datos/flota.json
 MANIFIESTO += [{'origen': f'cliente/{o}.jpeg', 'destino': f'propia/{o}', 'anchos': [800, 560]} for o in FLOTA_PROPIA]
 MANIFIESTO += [
     {'origen': 'cliente/xid909-carga-02.jpeg', 'destino': 'company/flota-propia', 'anchos': [1600, 960, 640]},
@@ -82,26 +71,39 @@ MANIFIESTO += [
     {'origen': NUEVAS + 'PAGINA PRINCIPAL 3.png', 'destino': 'hero/principal-3', 'anchos': [1120, 960, 640]},
     # Inicio («Una operación pensada desde la carga»), Quiénes somos, banner de Servicios, Misión y Visión
     {'origen': NUEVAS + 'NOSOTROS PAGINA PRINCIPAL.png', 'destino': 'company/inicio-nosotros', 'anchos': [552]},
-    {'origen': NUEVAS + 'QUINES SOMOS .png', 'destino': 'company/quienes-somos', 'anchos': [492]},
-    {'origen': NUEVAS + 'SEERVICIOS PRINCIPAL .png', 'destino': 'company/servicios', 'anchos': [550], 'recorte': (0, 0.1, 1, 0.75)},
+    # Quiénes somos: reemplazada el 2026-11-26 por la foto de las tres tractomulas en el puerto (img/quienes_somos.jpeg)
+    {'origen': 'quienes_somos.jpeg', 'destino': 'company/quienes-somos-puerto', 'anchos': [983, 640]},
+    # Banner de Servicios (2026-11-26): tractomula Kenworth azul en carretera de montaña. Se recorta el borde derecho
+    # para quitar la marca de agua (✦) de imagen generada con IA.
+    {'origen': 'servicios.jpeg', 'destino': 'company/servicios', 'anchos': [916, 640], 'recorte': (0, 0, 0.935, 1)},
     {'origen': NUEVAS + 'FOTO MISION.png', 'destino': 'mv/mision', 'anchos': [465]},
     {'origen': NUEVAS + 'FOTO VISION .png', 'destino': 'mv/vision', 'anchos': [573]},
-    {'origen': 'cliente/xid909-estacion.jpeg', 'destino': 'company/estacion', 'anchos': [1600, 960, 640],
-     'tapar': [(0.835, 0.37, 1.0, 0.72)]},  # surtidor y aviso de la estación (marca de terceros)
+    # «¿Por qué elegirnos?» del inicio (2026-11-26): dos tractomulas carpadas en carretera
+    {'origen': 'cliente/porque_elegirnos.jpeg', 'destino': 'company/porque-elegirnos', 'anchos': [1280, 960, 640]},
+    # Banner de Misión: se recorta el borde derecho (surtidores con marcas de la estación) en vez de difuminarlo,
+    # porque el banner muestra la foto completa (2026-11-26); el aviso pequeño sobre el surtidor se difumina.
+    {'origen': 'cliente/xid909-estacion.jpeg', 'destino': 'company/estacion', 'anchos': [1344, 960, 640],
+     'pintar': [(0.758, 0.384, 0.808, 0.416)], 'recorte': (0, 0.02, 0.835, 0.86)},  # aviso «Mobil» del surtidor
 ]
 # «Movemos lo que impulsa tu negocio» (inicio) y filas de Servicios: una foto por tipo de carga
-TIPOS = [('carga-general', 'T CARGA GENERAL.png'), ('contenedores', 'T CONTENEDORES O.png'), ('granel', 'T GRANEL.png'),
+TIPOS = [('contenedores', 'T CONTENEDORES O.png'), ('granel', 'T GRANEL.png'),
          ('liquida', 'T. LIQUIDA.png'), ('suelta', 'T. SUELTA.png'), ('mercancia-seca', 'T MERCANCIA SECA .png'),
          ('maquinaria', 'T MAQUINARIA Y CARGA PESADA .png'), ('extradimensionada', 'T EXTRADIMENSIONADA.png')]
 MANIFIESTO += [{'origen': NUEVAS + o, 'destino': f'tipos/{d}', 'anchos': [800, 560]} for d, o in TIPOS]
+# Carga general: foto entregada el 2026-11-26 (tractomula UAN016 carpada en vía mojada), reemplaza «T CARGA GENERAL.png»
+MANIFIESTO += [{'origen': 'cliente/carga_general.jpeg', 'destino': 'tipos/carga-general', 'anchos': [800, 560]}]
 # Cuadrículas de fotos de Misión y Visión: vehículos y tipos de carga distintos (reemplazan las fotos de «Nuestra flota»)
-MV_FOTOS = ['xid909-carga-01', 'cargue-granel', 'uan016-05', 'terc-carpada', 'xid909-volteo',
-            'descargue-02', 'tractomula-bodega', 'terc-maquinaria', 'noche-estacion', 'uan016-06']
+MV_FOTOS = ['xid909-carga-01', 'cargue-granel', 'uan016-05', 'terc-carpada', 'xid909-volteo', 'tractomula-01',
+            'descargue-02', 'tractomula-bodega', 'terc-maquinaria', 'noche-estacion', 'uan016-06', 'uan016-03']
 MANIFIESTO += [{'origen': f'cliente/{o}.jpeg', 'destino': f'mv/{o}', 'anchos': [800, 560]} for o in MV_FOTOS]
 
 
 def procesar(item, ver=False):
     src = ORIGEN / item['origen']
+    if not src.is_file():  # original borrado: se avisa y se conservan los WebP que ya existan
+        existentes = sorted(p.name for p in (SALIDA / item['destino']).parent.glob(Path(item['destino']).name + '-*.webp'))
+        print(f"AVISO: falta el original img/{item['origen']} -> se conservan {existentes or 'NINGÚN WebP'} de {item['destino']}")
+        return
     im = Image.open(src)
     if item['origen'].startswith('cliente/'):
         im = ImageOps.exif_transpose(im)  # fotos de celular: respetar la orientación EXIF
@@ -111,6 +113,13 @@ def procesar(item, ver=False):
         caja = (int(l * w), int(t * h), int(r * w), int(b * h))
         zona = im.crop(caja).filter(ImageFilter.GaussianBlur(radius=max(6, (caja[2] - caja[0]) // 10)))
         im.paste(zona, caja)
+    for (l, t, r, b) in item.get('pintar', []):
+        caja = (int(l * w), int(t * h), int(r * w), int(b * h))
+        borde = [im.getpixel((x, y)) for x in range(caja[0] - 4, caja[2] + 4) for y in (caja[1] - 4, caja[3] + 3)]
+        color = tuple(sorted(c[i] for c in borde)[len(borde) // 2] for i in range(3))  # mediana del borde
+        ImageDraw.Draw(im).rectangle(caja, fill=color)
+        zona = (caja[0] - 6, caja[1] - 6, caja[2] + 6, caja[3] + 6)
+        im.paste(im.crop(zona).filter(ImageFilter.GaussianBlur(2)), zona)
     if 'recorte' in item:
         l, t, r, b = item['recorte']
         im = im.crop((int(l * w), int(t * h), int(r * w), int(b * h)))
@@ -135,7 +144,86 @@ def procesar(item, ver=False):
         im.save(rev / (Path(item['destino']).name + '.jpg'), quality=85)
 
 
+def logo():
+    """Logo del cliente (img/cliente/LogoCTICOL.png, 2026-11-26): naranja y negro con transparencia real.
+    Se usa esa versión y no «LogotipoCTICOLenblancoynaranja.png», que trae el cuadriculado gris de «transparente»
+    pegado en la imagen. Para el header y el footer (fondo navy) se pasa a blanco todo lo negro y se conserva el naranja.
+    Salidas en assets/img/logo/:
+      cticol-marca.png        arco + CTICOL en blanco y naranja (header): a 50 px de alto el resto no se lee
+      cticol-completo.png     logo completo en blanco y naranja (footer)
+      cticol-original.png     logo completo original naranja y negro (fondos claros, JSON-LD)"""
+    src = Image.open(ORIGEN / 'cliente' / 'LogoCTICOL.png').convert('RGBA')
+    px = src.load()
+    blanco = src.copy()
+    bp = blanco.load()
+    w, h = src.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a and max(r, g, b) - min(r, g, b) < 60 and max(r, g, b) < 140:  # negro / gris oscuro sin color
+                bp[x, y] = (255, 255, 255, a)
+    destino = SALIDA / 'logo'
+    destino.mkdir(parents=True, exist_ok=True)
+
+    def guardar(im, nombre, alto):
+        im = im.crop(im.getbbox())
+        im = im.resize((round(im.width * alto / im.height), alto), Image.LANCZOS)
+        im.save(destino / nombre, optimize=True)
+        print(f'logo/{nombre:34} {im.width}x{im.height}')
+
+    franja_marca = (0, 0, w, round(h * 0.53))  # arco + palabra CTICOL (debajo empiezan la razón social y «Transfer»)
+    guardar(blanco.crop(franja_marca), 'cticol-marca.png', 132)
+    guardar(blanco, 'cticol-completo.png', 300)
+    guardar(src, 'cticol-original.png', 400)
+    favicon(blanco.crop(franja_marca), destino)
+
+
+def favicon(marca, destino):
+    """Favicon desde el logo (2026-11-26): a 16-32 px el logo completo no se lee, así que se apilan las dos
+    palabras del logo, «CTI» naranja arriba y «COL» blanco abajo, en un cuadro navy redondeado.
+    Las palabras se separan por color (la «C» en cursiva de COL se mete bajo la «I»).
+    Genera favicon.ico (16/32/48), favicon-32.png, favicon-192.png y apple-touch-icon.png (180)."""
+    W, H = marca.size
+    palabra = marca.crop((0, int(H * .58), W, H))  # sin el arco (su punta derecha baja hasta ~55 %)
+
+    def caja(im):  # bbox de los píxeles casi opacos: el antialias y los restos sueltos no cuentan
+        return im.getchannel('A').point(lambda a: 255 if a > 160 else 0).getbbox()
+
+    def solo(es_color):
+        im = palabra.copy()
+        px = im.load()
+        for y in range(im.height):
+            for x in range(im.width):
+                r, g, b, a = px[x, y]
+                if a and not es_color(r, g, b):
+                    px[x, y] = (r, g, b, 0)
+        return im.crop(caja(im))
+
+    cti = solo(lambda r, g, b: r - b > 90)          # naranja
+    col = solo(lambda r, g, b: r - b <= 90)         # blanco
+    navy = (11, 25, 40, 255)
+
+    def icono(lado):
+        g = lado * 4
+        c = Image.new('RGBA', (g, g), (0, 0, 0, 0))
+        ImageDraw.Draw(c).rounded_rectangle((0, 0, g - 1, g - 1), radius=int(g * .22), fill=navy)
+        ancho = int(g * .84)
+        a = cti.resize((ancho, round(cti.height * ancho / cti.width)), Image.LANCZOS)
+        b = col.resize((ancho, round(col.height * ancho / col.width)), Image.LANCZOS)
+        sep = int(g * .05)
+        y0 = (g - a.height - sep - b.height) // 2
+        c.alpha_composite(a, ((g - a.width) // 2, y0))
+        c.alpha_composite(b, ((g - b.width) // 2, y0 + a.height + sep))
+        return c.resize((lado, lado), Image.LANCZOS)
+
+    icono(256).save(destino / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+    for nombre, lado in (('favicon-32.png', 32), ('favicon-192.png', 192), ('apple-touch-icon.png', 180)):
+        icono(lado).save(destino / nombre, optimize=True)
+    print('logo/favicon.ico, favicon-32.png, favicon-192.png, apple-touch-icon.png')
+
+
 if __name__ == '__main__':
     ver = '--ver' in sys.argv
     for item in MANIFIESTO:
         procesar(item, ver)
+    logo()

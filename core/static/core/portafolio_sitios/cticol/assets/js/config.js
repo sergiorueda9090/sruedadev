@@ -1,6 +1,6 @@
 /* Generado por tools/build.py desde datos/sitio.json. No editar a mano. */
 window.CT = {
-  "modo": "revision",
+  "modo": "publicacion",
   "marca": "CTICOL",
   "whatsapp": {
     "numero": "573164732031",

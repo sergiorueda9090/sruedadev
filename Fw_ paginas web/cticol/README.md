@@ -52,16 +52,16 @@ cticol2/
 │   ├── css/styles.css (tokens y componentes), responsive.css, animations.css
 │   ├── js/config.js (generado), main.js, slider.js, animations.js, forms.js, gallery.js, tracking.js
 │   └── img/hero/, tipos/, mv/, company/, proyectos/, fleet/, logo/…   ← WebP generados
-├── img/                  ← fotos originales entregadas por el cliente (no se tocan); las del 2026-11-25 en img/images_nuevas_cliente/
-└── tools/build.py, imagenes.py, mapa.py
+├── img/                  ← fotos originales del cliente que usa el sitio (no se editan); las que no se usan están en ../cticol2_imagenes_sin_uso/
+└── tools/build.py, imagenes.py (fotos, logo y favicon), mapa.py
 ```
 
 ## Modo revisión / publicación
 
 `"modo"` en `datos/sitio.json`:
 
-- `revision` (actual): aviso amarillo arriba, etiquetas «Por confirmar» / «Texto provisional» / «Pendiente»,
-  notas sobre lo que falta, `noindex` y `robots.txt` bloqueando buscadores.
+- `revision` (actual): etiquetas «Por confirmar» / «Texto provisional» / «Pendiente»,
+  notas sobre lo que falta, `noindex` y `robots.txt` bloqueando buscadores. La barra amarilla «Modo revisión» se quitó por pedido del cliente (2026-11-26).
 - `publicacion`: se omite todo lo que tenga `confirmado: false`, `aprobado: false` o `enFlota: false`, y los
   campos vacíos. Las secciones que quedan sin contenido desaparecen (p. ej. la flota muestra un aviso para
   escribir; Nosotros queda solo con «Quiénes somos» mientras la misión, la visión, etc. no estén aprobadas).
@@ -103,7 +103,7 @@ Las fotos del cliente están en `img/cliente/` con nombres cortos (placa o conte
 |---|---|
 | Portada: mismo texto, otra foto, sin lo del recuadro | 3 diapositivas con los mismos títulos, sin párrafo, botones ni pestañas (quedan flechas y pausa). Fotos: «FOTO PORTADA PRINCIPAL», la Kenworth XID909 y «PAGINA PRINCIPAL 3» (`HERO` en `build.py`) |
 | Quitar WhatsApp de logística y correo de la barra superior, y el botón «Solicitar cotización» del header | Quitados (header y menú móvil). Para cotizar queda el botón «Contáctanos» |
-| Logo en lugar de la palabra CTICOL; «Transporte de carga» → «Confianza y respaldo» | Descriptor cambiado. **Falta el archivo del logo**: póngalo en `assets/img/logo/` y su nombre en `marca.logo`; header y footer lo usan solos (`marca_html()`) |
+| Logo en lugar de la palabra CTICOL; «Transporte de carga» → «Confianza y respaldo» | Logo puesto el 2026-11-26 (ver abajo); con logo, el descriptor ya no se muestra en el header |
 | Quitar «Flota propia / tercerizada» de las tarjetas; incluir carga líquida | Sin insignias ni leyenda; «Carga líquida» agregada a la franja de tipos de carga |
 | «Lo que transportamos» → «Movemos lo que impulsa tu negocio», con las fotos nuevas | 8 tarjetas con las fotos `T *.png` (`sitio.json` → `cargas`, fotos en `assets/img/tipos/`). Se quitó la cuadrícula «Nuestros servicios» del inicio |
 | WhatsApp: quitar los nombres; mensajes para PQRS y para las demás áreas | Sin nombres en el panel ni en el footer. Al elegir una dependencia el panel muestra el mensaje de bienvenida del cliente y pide la solicitud (PQRS: manifiesto, placa y caso); al continuar abre WhatsApp con todo escrito y, en PQRS, muestra el mensaje de cierre. Textos en `sitio.json` → `mensajesWhatsapp`. **Para que WhatsApp los envíe solo** hay que configurarlos en WhatsApp Business (mensaje de bienvenida / respuestas rápidas) de cada número: un sitio estático no puede |
@@ -116,6 +116,21 @@ Las fotos del cliente están en `img/cliente/` con nombres cortos (placa o conte
 Las fotos nuevas son pequeñas (412 a 1217 px de ancho): en la portada a 1920 px y en el banner de Servicios se ven algo
 suaves detrás del sombreado. Conviene pedir los originales en mayor tamaño. En el banner de Misión se difuminó el
 surtidor con la marca de la estación (`tapar` en `tools/imagenes.py`).
+
+### Cambios pedidos por el cliente (2026-11-26)
+
+| Pedido | Cómo quedó |
+|---|---|
+| Fotos de los banners: completas y ocupando todo el banner (Misión, Servicios, Visión; capturas de referencia en la raíz) | `banner()` en `build.py`: la foto llena el banner de borde a borde (arriba, abajo y derecha) y se funde con el navy a la izquierda, bajo el título. Su ancho sale de la altura del banner y de la proporción real de la foto (`--ar`): `min(80 %, alto × proporción × 1,3)`, así se ve ~77 % del alto y el vehículo queda completo en cualquier pantalla. En móvil la foto va arriba a todo el ancho, completa, con el título debajo. Misión: foto recortada por la derecha (surtidor Terpel) y aviso «Mobil» pintado con el gris del surtidor (`pintar` en `imagenes.py`) |
+| Foto de «¿Por qué elegirnos?» | `img/cliente/porque_elegirnos.jpeg` → `company/porque-elegirnos` |
+| Foto de Quiénes somos | `img/quienes_somos.jpeg` (tres tractocamiones en el puerto) → `company/quienes-somos-puerto`, usada como **banner** de Quiénes somos (reemplaza las tractomulas blancas de referencia). Al lado del texto va `company/flota-propia` (Kenworth XID909 de estacas) para no repetir foto |
+| Fotos de Misión y Visión | Son las mismas «FOTO MISION/VISION» ya entregadas: ahora van destacadas al lado del texto (no en la cuadrícula); la cuadrícula conserva 6 fotos con `tractomula-01` y `uan016-03` |
+| Foto de Carga general | `img/cliente/carga_general.jpeg` → `tipos/carga-general` (tarjeta del inicio) |
+| Logo nuevo, «validar cuál se ve mejor» | Se usa `img/cliente/LogoCTICOL.png` (transparencia real). `LogotipoCTICOLenblancoynaranja.png` **no sirve**: el cuadriculado gris de «transparente» está pegado en la imagen y se vería en el sitio. `tools/imagenes.py` (`logo()`) pasa a blanco lo negro para el fondo navy y genera: `cticol-marca.png` (arco + CTICOL, header: a 50 px la razón social y «Transfer» no se leen), `cticol-completo.png` (footer) y `cticol-original.png` (naranja y negro, JSON-LD). Configurado en `sitio.json` → `marca.logo` / `marca.logoPie` |
+| Favicon con el logo | `tools/imagenes.py` (`favicon()`): «CTI» naranja sobre «COL» blanco, apilados en un cuadro navy (a 16–32 px el logo completo no se lee). Genera `favicon.ico` (16/32/48), `favicon-32.png`, `favicon-192.png` y `apple-touch-icon.png` en `assets/img/logo/`; el `<head>` de todas las páginas los enlaza. Se retiró el `favicon.svg` del camión |
+| Eliminar las imágenes que no se usan | Se borraron de `assets/img/` las WebP que ninguna página usa (en revisión ni en publicación) y se quitaron sus entradas de `tools/imagenes.py`, para que no se regeneren. Se conservan las que nombran los vehículos de `datos/flota.json`, aunque estén ocultos (`enFlota: false`): si se activa uno, el generador las necesita. Se quitó de `flota.json` la lista `propia` de la antigua página de flota. Los originales del cliente que ya no se usan y las capturas de referencia **no se borraron**: se movieron fuera del sitio a `../cticol2_imagenes_sin_uso/` (no hay git y son archivos del cliente); esa carpeta se puede borrar cuando se confirme que no hacen falta |
+| Nueva foto del banner de Servicios | `img/servicios.jpeg` (tractomula Kenworth azul en carretera de montaña; es el antiguo `k-lAr….jpeg` renombrado por el cliente, una imagen **generada con IA**) → `company/servicios`, recortada por la derecha para quitar la marca de agua ✦. La misma foto sigue alimentando `services/carga-general` |
+| Originales borrados por el cliente el 2026-11-26 | `U2_fKbg….jpeg` (patio) y `unsplash-turbo-yFXmbinYr0Y.jpg` (camión turbo del carrusel del inicio). Sus WebP ya generados se conservan y el sitio funciona; `tools/imagenes.py` ahora avisa («AVISO: falta el original…») y sigue, en vez de detenerse. Si se quiere regenerar el turbo, hay que reponer el original |
 
 ### Rastrear envío
 
@@ -148,7 +163,7 @@ botones abrirán la plataforma directamente (`rastreo.html` queda con un botón 
 - **Textos institucionales**: `institucional.*`. Misión, visión, valores, compromiso y filosofía son
   **textos provisionales** escritos para la demo (`aprobado: false`); la historia está vacía porque no se
   inventa. Al aprobarlos, ponga `aprobado: true`.
-- **Cobertura**: las 16 ciudades vienen del mapa que llegó con las fotos (`img/mapa-ciudades-cliente.jpeg`); no se sabe si
+- **Cobertura**: las 16 ciudades vienen del mapa que llegó con las fotos (`img/gh4v3C7…jpeg`); no se sabe si
   son de CTICOL, por eso `confirmado: false`. `rutas` está vacío: no se dibujan rutas hasta tenerlas.
 - **Google Analytics 4 / Search Console**: `analitica.ga4` (`G-XXXXXXX`) y `analitica.searchConsole` (código de
   la meta de verificación). Vacíos no se inserta nada.
@@ -190,7 +205,7 @@ Sobre las fotos entregadas (la del camión turbo, `img/unsplash-turbo-yFXmbinYr0
 - No se usaron `img7.jpeg` (marca de agua de otra empresa de logística) ni `img9.jpeg` (camión rotulado de
   otra transportadora); `img11.jpeg` se usa con los logotipos desenfocados.
 - Siguen visibles marcas de fabricantes de los equipos (Caterpillar, John Deere, Scania, Kenworth).
-- Varias fotos parecen generadas con IA (`img2/img3`, `img4`, `carga-general-ia.jpeg`); a esta última se le recortó la marca de agua.
+- Varias fotos parecen generadas con IA (`img2/img3`, `img4`, `k-lAr…`); a la de `k-lAr…` se le recortó la marca de agua.
 - El hero usa fotos de 1200 a 2048 px: a 1920 px la de carga sobredimensionada (1200 px) se ve algo suave; conviene una foto propia de 2000 px o más.
 
 El mapa de Colombia sale de Natural Earth (dominio público) con `tools/mapa.py` (instrucciones en el script).

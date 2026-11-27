@@ -4,8 +4,9 @@
   "marca": {
     "nombre": "CTICOL",
     "descriptor": "Confianza y respaldo",
-    "_logo": "Archivo del logo de la empresa dentro de assets/img/logo/ (SVG o PNG con fondo transparente, para fondo oscuro). Vacío = se muestra el símbolo y la palabra CTICOL. El cliente pidió el logo en lugar de la palabra (2026-11-25); falta el archivo.",
-    "logo": "",
+    "_logo": "Archivos del logo dentro de assets/img/logo/ (PNG transparente, versión para fondo oscuro). logo = header (arco + CTICOL), logoPie = footer (logo completo). Vacío = símbolo y palabra CTICOL. Se generan con tools/imagenes.py desde img/cliente/LogoCTICOL.png (entregado el 2026-11-26).",
+    "logo": "cticol-marca.png",
+    "logoPie": "cticol-completo.png",
     "razonSocial": "Compañía Transportadora e Inversiones de Colombia S.A.S.",
     "nit": "",
     "dominio": "",
@@ -453,7 +454,7 @@
       "nombre": "Carga general",
       "servicio": "carga-suelta",
       "texto": "Mercancía empacada, estibas y bultos en el vehículo adecuado para su peso y volumen.",
-      "alt": "Tractomula azul de CTICOL recibiendo un contenedor de una grúa en un patio portuario de noche"
+      "alt": "Tractomula azul de CTICOL de placa UAN016 con semirremolque carpado en una vía mojada por la lluvia"
     },
     {
       "id": "contenedores",

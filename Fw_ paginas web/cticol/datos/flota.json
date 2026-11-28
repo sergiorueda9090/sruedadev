@@ -38,16 +38,6 @@
       "enFlota": true
     },
     {
-      "categoria": "tractomulas",
-      "nombre": "Tractomula con semirremolque cerrado",
-      "foto": "company/patio",
-      "fotoAlt": "Tractocamiones blancos con semirremolque cerrado en un patio",
-      "descripcion": "Configuración cerrada para mercancía seca que debe viajar protegida de la lluvia y del polvo.",
-      "capacidad": null,
-      "ficha": [],
-      "enFlota": false
-    },
-    {
       "categoria": "sencillos",
       "nombre": "Camión sencillo",
       "foto": "cargas/acero",
@@ -61,7 +51,7 @@
       "categoria": "turbos",
       "nombre": "Camión turbo",
       "foto": "fleet/turbo",
-      "fotoAlt": "Camión pequeño de cabina roja con furgón blanco estacionado junto a una bodega",
+      "fotoAlt": "Camión turbo de cabina blanca con furgón de aluminio estacionado en un patio",
       "descripcion": "Camión liviano para despachos pequeños, entregas urbanas y acceso a zonas con restricciones para vehículos grandes.",
       "capacidad": null,
       "ficha": [],
@@ -88,31 +78,11 @@
       "enFlota": false
     },
     {
-      "categoria": "camas-bajas",
-      "nombre": "Cama baja de varios ejes",
-      "foto": "services/carga-pesada",
-      "fotoAlt": "Tractocamión blanco con cama baja transportando un buldócer",
-      "descripcion": "Para equipos de mayor peso, con más ejes para repartir la carga sobre la vía.",
-      "capacidad": null,
-      "ficha": [],
-      "enFlota": false
-    },
-    {
       "categoria": "especializados",
       "nombre": "Remolque modular",
       "foto": "fleet/remolque-modular",
       "fotoAlt": "Tractocamión blanco con remolque modular de muchos ejes transportando una pieza circular de gran diámetro",
       "descripcion": "Remolque de ejes múltiples para cargas sobredimensionadas de gran peso o gran longitud.",
-      "capacidad": null,
-      "ficha": [],
-      "enFlota": false
-    },
-    {
-      "categoria": "especializados",
-      "nombre": "Remolque extensible",
-      "foto": "services/maquinaria-pesada",
-      "fotoAlt": "Cama baja extensible de varios ejes con una excavadora",
-      "descripcion": "Remolque que se alarga para piezas de gran longitud, con ejes traseros direccionales.",
       "capacidad": null,
       "ficha": [],
       "enFlota": false

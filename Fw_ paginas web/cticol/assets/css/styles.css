@@ -34,7 +34,7 @@
   --ease: cubic-bezier(.22, .7, .2, 1);
 
   /* Franja de señalización (amarillo/azul marino), firma visual de la marca */
-  --hazard: repeating-linear-gradient(-45deg, var(--amarillo) 0 12px, var(--navy) 12px 24px);
+  --hazard: var(--amarillo); /* línea amarilla continua (2026-11-28: el cliente pidió quitar las franjas discontinuas) */
 }
 
 /* ---------------------------------------------------------------- base */
@@ -480,7 +480,21 @@ main:focus { outline: none; }
 .svc-jump i { color: var(--naranja-texto); }
 .svc-rows { display: grid; gap: clamp(4rem, 3rem + 3vw, 6.5rem); }
 .svc-row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 1rem + 3vw, 4.5rem); align-items: center; scroll-margin-top: calc(var(--header-h) + 80px); }
+.svc-row--rev { grid-template-columns: 1fr 1.1fr; }
 .svc-row--rev .svc-row-media { order: 2; }
+/* Servicios: la foto original se ve completa y centrada en un marco 3:2 igual para las seis;
+   los márgenes se rellenan solo con la misma foto difuminada (sin color de fondo ni capas encima). */
+.svc-stage { aspect-ratio: 3 / 2; background-color: transparent; background-size: 0 0; background-repeat: no-repeat; isolation: isolate; box-shadow: var(--sombra); }
+.svc-stage::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background-image: inherit; background-position: center; background-size: cover; background-repeat: no-repeat;
+  filter: blur(34px) brightness(.9) saturate(1.15); transform: scale(1.35);
+}
+.svc-stage::after { content: none; }
+.svc-stage img {
+  position: absolute; inset: 0; aspect-ratio: auto; object-fit: contain; object-position: center;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .28));
+}
 .svc-row-body h2 { display: flex; gap: .75rem; align-items: baseline; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); }
 .svc-row-body h2 i { color: var(--naranja-texto); font-size: .85em; }
 
@@ -781,7 +795,7 @@ a.social-btn:hover { transform: translateY(-2px); color: var(--blanco) !importan
 .fleet-badge--tercerizada { background: var(--petroleo); color: var(--blanco); box-shadow: inset 0 0 0 1.5px var(--amarillo); }
 .cargo-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
 .cargo { display: flex; flex-direction: column; border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; background: var(--blanco); max-width: none; }
-.cargo-media { position: relative; aspect-ratio: 4 / 3; background: var(--gris); overflow: hidden; }
+.cargo-media { position: relative; aspect-ratio: 4 / 3; /* = lienzo de tools/imagenes.py: vehículo completo */ background: var(--gris); overflow: hidden; }
 .cargo-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .cargo:hover .cargo-media img { transform: scale(1.04); }
 .cargo-media .fleet-badge { position: absolute; left: .75rem; top: .75rem; box-shadow: 0 6px 16px -6px rgba(0,0,0,.5); }
@@ -791,6 +805,61 @@ a.social-btn:hover { transform: translateY(-2px); color: var(--blanco) !importan
 .cargo-body p { color: var(--texto); font-size: .95rem; margin-bottom: .8rem; }
 .cargo-link { margin-top: auto; font-family: var(--f-titulo); font-weight: 600; font-size: .92rem; color: var(--naranja-texto); }
 .cargo-link:hover { color: var(--navy); }
+
+/* Foto de la tarjeta = enlace que abre el visor (assets/js/cargas.js) */
+a.cargo-media { display: block; cursor: zoom-in; }
+a.cargo-media::after {
+  content: '\F62C'; font-family: 'bootstrap-icons'; position: absolute; right: .7rem; bottom: .7rem; width: 40px; height: 40px;
+  display: grid; place-items: center; border-radius: 50%; background: rgba(11,25,40,.78); color: var(--blanco); font-size: 1rem;
+  opacity: 0; transform: translateY(4px); transition: opacity .2s var(--ease), transform .2s var(--ease);
+}
+a.cargo-media:hover::after, a.cargo-media:focus-visible::after { opacity: 1; transform: none; }
+a.cargo-media:focus-visible { outline: 3px solid var(--amarillo); outline-offset: -3px; }
+
+/* Visor de tipos de carga: foto completa sobre navy + ficha con la descripción y la cotización */
+.cargo-viewer {
+  border: 0; padding: 0; margin: auto; width: min(1180px, calc(100vw - 2.5rem)); max-width: none; max-height: calc(100vh - 2.5rem);
+  background: var(--blanco); border-radius: var(--radio); overflow: hidden; border-top: 4px solid var(--amarillo);
+  box-shadow: 0 30px 80px -20px rgba(0,0,0,.6);
+}
+.cargo-viewer::backdrop { background: rgba(6, 14, 22, .86); }
+.cargo-viewer[open] { animation: cv-entra .28s var(--ease); }
+@keyframes cv-entra { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+.cv-shell { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); max-height: calc(100vh - 2.5rem - 4px); }
+.cv-stage { margin: 0; min-width: 0; background: var(--navy); display: grid; place-items: center; padding: clamp(1rem, 2.5vw, 2rem); min-height: 420px; }
+.cv-img { display: block; width: auto; height: auto; max-width: min(100%, var(--cv-max-w, 100%)); max-height: min(calc(100vh - 10rem), var(--cv-max-h, 100vh)); object-fit: contain; border-radius: var(--radio-s); }
+.cv-info { position: relative; min-width: 0; display: flex; flex-direction: column; padding: 2.6rem 2rem 1.5rem; overflow-y: auto; }
+.cv-servicio { font-family: var(--f-titulo); font-weight: 600; font-size: .9rem; color: var(--naranja-texto); margin: 0 2.5rem .5rem 0; }
+.cv-titulo { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 800; line-height: 1.12; margin: 0 2.5rem 1rem 0; color: var(--navy); }
+.cv-texto { font-size: 1.05rem; color: var(--navy); margin-bottom: .9rem; }
+.cv-resumen { color: var(--texto); font-size: .97rem; margin-bottom: 1.6rem; padding-left: .9rem; border-left: 3px solid var(--linea); }
+.cv-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.3rem; margin-top: auto; }
+.cv-link { font-family: var(--f-titulo); font-weight: 600; font-size: .95rem; color: var(--naranja-texto); }
+.cv-link:hover { color: var(--navy); }
+.cv-nav { display: flex; align-items: center; gap: .9rem; margin-top: 1.6rem; padding-top: 1.1rem; border-top: 1px solid var(--linea); }
+.cv-count { font-family: var(--f-titulo); font-weight: 600; font-size: .9rem; color: var(--texto-gris); min-width: 4.5em; text-align: center; }
+.cv-btn, .cv-close {
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid var(--linea); background: var(--blanco); color: var(--navy); font-size: 1.05rem;
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+}
+.cv-btn:hover, .cv-close:hover { background: var(--navy); border-color: var(--navy); color: var(--blanco); }
+.cv-close { position: absolute; top: 1rem; right: 1rem; }
+@media (max-width: 991.98px) {
+  .cargo-viewer { width: calc(100vw - 1.5rem); max-height: calc(100vh - 1.5rem); }
+  .cv-shell { grid-template-columns: minmax(0, 1fr); max-height: calc(100vh - 1.5rem - 4px); overflow-y: auto; }
+  .cv-stage { min-height: 0; padding: .75rem; }
+  .cv-img { max-height: min(52vh, var(--cv-max-h, 52vh)); }
+  .cv-info { overflow: visible; padding: 1.5rem 1.25rem 1.25rem; }
+  .cv-close { top: .9rem; right: .9rem; }
+}
+@media (max-width: 575.98px) {
+  .cv-img { max-height: min(44vh, var(--cv-max-h, 44vh)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cargo-viewer[open] { animation: none; }
+  a.cargo-media::after { transition: none; }
+}
 
 /* Flota propia (placas) */
 .plate {

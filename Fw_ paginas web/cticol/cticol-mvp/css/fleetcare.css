@@ -1,0 +1,328 @@
+/* ==========================================================
+   CTICOL FleetCare — Historia clínica vehicular
+   Se carga después de styles.css y admin.css y usa sus variables.
+   Lo distintivo: la cabecera del expediente (placa, odómetro y
+   "signos vitales") y la línea de tiempo. Lo demás reutiliza los
+   paneles, tablas e indicadores del panel.
+   ========================================================== */
+
+/* ---------- Estados (insignias) ---------- */
+.fc-st { display: inline-flex; align-items: center; gap: .3rem; font-size: .76rem; font-weight: 600; padding: .18rem .5rem; border-radius: var(--radio-s); border: 1px solid transparent; white-space: nowrap; line-height: 1.35; }
+.fc-st--ok { background: var(--ok-fondo); color: var(--ok); border-color: #C6E5D3; }
+.fc-st--warn { background: var(--alerta-fondo); color: var(--alerta); border-color: #F3D98E; }
+.fc-st--bad { background: #FDECEA; color: #B42318; border-color: #F6CFCA; }
+.fc-st--muted { background: #EEF1F4; color: #4D5966; border-color: var(--linea); }
+.fc-st--info { background: #E8F0F6; color: var(--azul); border-color: #CFDEEA; }
+.fc-demo { display: inline-block; font-size: .66rem; font-weight: 600; color: #4D5966; background: #EEF1F4; border: 1px dashed #B7C2CC; border-radius: 3px; padding: 0 .3rem; vertical-align: .1em; margin-left: .25rem; }
+.fc-crit { display: inline-block; font-size: .68rem; font-weight: 600; color: #B42318; border: 1px solid #F6CFCA; background: #FDECEA; border-radius: 3px; padding: 0 .3rem; vertical-align: .08em; }
+.op-badge.op-out { color: #B42318; }
+
+.fc-demo-note { display: flex; gap: .6rem; align-items: flex-start; font-size: .86rem; color: var(--texto); background: var(--blanco); border: 1px dashed #C5CED6; border-radius: var(--radio); padding: .65rem .9rem; margin-bottom: 1rem; }
+.fc-demo-note i { color: var(--azul); margin-top: .1rem; }
+.fc-note { display: flex; gap: .5rem; font-size: .84rem; color: var(--texto); line-height: 1.5; margin: .75rem 0 1rem; }
+.fc-note i { color: var(--azul); }
+.fc-section-title { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 .9rem; }
+
+/* ---------- Tablero de la flota ---------- */
+.fc-fleet-kpis { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.fc-fleet-kpi { font: inherit; text-align: left; width: 100%; }
+button.fc-fleet-kpi { cursor: pointer; }
+button.fc-fleet-kpi:hover { border-color: var(--navy); }
+.fc-fleet-kpi .kpi-value { font-size: 1.75rem; }
+.fc-fleet-kpi .kpi-name { font-size: .8rem; line-height: 1.25; }
+.fc-kpi--good .kpi-top i { color: var(--ok); }
+.fc-kpi--warning { border-top: 3px solid #E0A526; }
+.fc-kpi--warning .kpi-top i { color: var(--alerta); }
+.fc-kpi--critical { border-top: 3px solid #C43A2B; }
+.fc-kpi--critical .kpi-top i, .fc-kpi--critical .kpi-value { color: #B42318; }
+@media (max-width: 575.98px) { .fc-fleet-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#tabla-vehiculos .row-actions .btn { white-space: nowrap; }
+.hbar-value { white-space: nowrap; }
+
+.fc-fleet-alerts { padding: 1rem 1.1rem; }
+.fc-count { font-family: var(--f-titulo); font-weight: 700; font-size: 1.1rem; color: var(--navy); background: var(--gris); border-radius: var(--radio-s); padding: .1rem .6rem; }
+.fc-alerts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: .5rem 1.25rem; }
+.fc-alerts li { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; line-height: 1.45; padding: .55rem .2rem .55rem .7rem; border-left: 3px solid; background: #FCFCFD; border-radius: 0 var(--radio-s) var(--radio-s) 0; }
+.fc-alerts li.lvl-critical { border-color: #C43A2B; }
+.fc-alerts li.lvl-warning { border-color: #E0A526; }
+.fc-alerts li > i { font-size: 1.05rem; margin-top: .05rem; }
+.fc-alerts li.lvl-critical > i { color: #B42318; }
+.fc-alerts li.lvl-warning > i { color: #9A6200; }
+.fc-alerts li > span { flex: 1; }
+.fc-alerts .btn-link { padding: 0 .4rem; font-size: .85rem; font-weight: 600; color: var(--azul); flex-shrink: 0; }
+.fc-alerts .plate--sm { margin-right: .2rem; }
+@media (max-width: 575.98px) { .fc-alerts { grid-template-columns: 1fr; } }
+.fc-allgood { display: flex; gap: .5rem; align-items: center; color: var(--ok); font-weight: 500; margin: 0; }
+.fc-alert-cell { background: none; border: 0; padding: 0; text-align: left; display: flex; flex-wrap: wrap; gap: .25rem; max-width: 220px; }
+.fc-alert-cell .td-sub { white-space: normal; flex-basis: 100%; }
+.fc-alert-cell:hover .td-sub { color: var(--navy); text-decoration: underline; }
+
+.fc-stack { display: flex; height: 22px; border-radius: 4px; overflow: hidden; gap: 2px; margin: .5rem 0 1rem; }
+.fc-stack span { display: block; height: 100%; }
+.fc-stack-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; }
+.fc-stack-legend li { display: flex; align-items: center; gap: .1rem; }
+.fc-stack-legend strong { margin-left: auto; font-family: var(--f-titulo); color: var(--navy); }
+.fc-legend { flex-wrap: wrap; gap: .35rem 1rem; margin-bottom: .6rem; }
+.hbars li.is-current .hbar-label { font-weight: 600; }
+
+/* ---------- Expediente: barra superior ---------- */
+.exp-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.exp-switch { display: flex; align-items: center; gap: .5rem; font-size: .86rem; color: var(--texto); margin: 0; }
+.exp-switch .form-select { width: auto; min-width: 220px; }
+.exp-titulo { font-size: clamp(1.45rem, 2.6vw, 1.85rem); font-weight: 800; margin-bottom: .15rem; }
+.exp-titulo:focus { outline: none; }
+.exp-sub { color: var(--texto); margin-bottom: 1rem; }
+
+/* ---------- Expediente: cabecera (ficha del paciente) ---------- */
+.exp-head { display: grid; grid-template-columns: 240px 1fr auto; gap: 1.25rem 1.75rem; align-items: start; padding: 1.25rem; border-top: 5px solid transparent; border-image: var(--hazard) 1; border-image-width: 5px 0 0 0; border-radius: var(--radio); }
+.exp-photo { aspect-ratio: 4 / 3; background: var(--gris); border: 1px solid var(--linea); border-radius: var(--radio); display: grid; place-items: center; overflow: hidden; position: relative; }
+.exp-photo img { width: 100%; height: 100%; object-fit: cover; }
+.exp-photo-svg { width: 82%; }
+.exp-photo-note { position: absolute; bottom: .45rem; left: 0; right: 0; text-align: center; font-size: .72rem; color: var(--texto); }
+.exp-photo img ~ .exp-photo-note { display: none; }
+.exp-id { min-width: 0; }
+.exp-id-top { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.1rem; margin-bottom: 1rem; }
+.exp-plate { font-size: 1.9rem; padding: .35rem 1rem; }
+.exp-model { display: flex; flex-direction: column; line-height: 1.25; }
+.exp-model strong { font-family: var(--f-titulo); font-size: 1.15rem; color: var(--navy); }
+.exp-model span { font-size: .88rem; color: var(--texto); }
+.exp-state { margin: 0 0 0 auto; position: relative; display: flex; align-items: center; }
+.exp-state::before { content: ''; position: absolute; left: .7rem; width: 9px; height: 9px; border-radius: 50%; z-index: 1; pointer-events: none; }
+.exp-state .form-select { padding-left: 1.6rem; font-weight: 600; min-width: 190px; }
+.exp-state.op-ok::before { background: #2E9E63; } .exp-state.op-ok .form-select { color: var(--ok); }
+.exp-state.op-route::before { background: var(--naranja); } .exp-state.op-route .form-select { color: #A3400B; }
+.exp-state.op-maint::before { background: #8794A1; } .exp-state.op-maint .form-select { color: #4D5966; }
+.exp-state.op-out::before { background: #C43A2B; } .exp-state.op-out .form-select { color: #B42318; }
+.exp-actions { display: flex; flex-direction: column; gap: .5rem; }
+.exp-id .btn-link { text-align: left; }
+.mono-num { font-variant-numeric: tabular-nums; letter-spacing: .02em; word-break: break-all; }
+
+.exp-km { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--linea); }
+.exp-km-label { font-size: .8rem; font-weight: 500; color: var(--texto); }
+/* Odómetro mecánico: el elemento distintivo del expediente */
+.odo { display: inline-flex; align-items: center; gap: 3px; padding: 4px; background: var(--navy); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.odo span { display: grid; place-items: center; width: 1.55em; height: 2.05em; font: 700 1.25rem/1 var(--f-titulo); color: var(--blanco); background: linear-gradient(180deg, #1C3550 0%, #24425F 48%, #1C3550 52%, #142B40 100%); border-radius: 3px; font-variant-numeric: tabular-nums; }
+.odo span:last-of-type { background: var(--amarillo); color: var(--navy); }
+.odo em { font-style: normal; font: 600 .78rem var(--f-texto); color: #A9B6C2; padding: 0 .35rem 0 .25rem; }
+@media (max-width: 1199.98px) {
+  .exp-head { grid-template-columns: 200px 1fr; }
+  .exp-actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 767.98px) {
+  .exp-head { grid-template-columns: 1fr; padding: 1rem; }
+  .exp-photo { max-width: 260px; }
+  .exp-state { margin-left: 0; width: 100%; }
+  .exp-state .form-select { width: 100%; }
+  .exp-plate { font-size: 1.5rem; }
+  .odo span { font-size: 1.05rem; }
+}
+
+/* Datos en pares (ficha, detalle) */
+.fc-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .75rem 1.5rem; margin: 0; }
+.fc-dl div { min-width: 0; }
+.fc-dl .fc-dl-wide { grid-column: 1 / -1; }
+.fc-dl dt { font-size: .76rem; font-weight: 500; color: var(--texto); margin-bottom: .1rem; }
+.fc-dl dd { margin: 0; font-weight: 600; color: var(--navy); line-height: 1.4; overflow-wrap: anywhere; }
+.fc-dl-wide dd { font-weight: 500; color: var(--tinta); }
+
+/* ---------- Signos vitales ---------- */
+.exp-vitals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; margin: .9rem 0 1.25rem; }
+.vital { font: inherit; text-align: left; background: var(--blanco); border: 1px solid var(--linea); border-left: 4px solid var(--linea); border-radius: var(--radio); padding: .8rem .95rem; display: flex; flex-direction: column; gap: .1rem; cursor: pointer; transition: border-color .15s; }
+.vital:hover { border-color: #B7C2CC; }
+.vital--good { border-left-color: #2E9E63; }
+.vital--warning { border-left-color: #E0A526; background: #FFFDF6; }
+.vital--critical { border-left-color: #C43A2B; background: #FFF8F7; }
+.vital-t { font-size: .78rem; font-weight: 600; color: var(--texto); }
+.vital-v { font-family: var(--f-titulo); font-size: 1.3rem; font-weight: 700; color: var(--navy); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.vital--critical .vital-v { color: #B42318; }
+.vital-n { font-size: .78rem; color: var(--texto); line-height: 1.35; }
+@media (max-width: 1199.98px) { .exp-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) { .exp-vitals { grid-template-columns: 1fr 1fr; } .vital:first-child { grid-column: 1 / -1; } }
+
+/* ---------- Pestañas ---------- */
+.exp-tabs { display: flex; gap: .25rem; overflow-x: auto; border-bottom: 1px solid var(--linea); margin-bottom: 1.25rem; scrollbar-width: thin; position: sticky; top: 0; z-index: 5; background: var(--gris); }
+.exp-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: .45rem; background: none; border: 0; padding: .7rem .85rem; font-size: .9rem; font-weight: 600; color: var(--texto); border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.exp-tab:hover { color: var(--navy); }
+.exp-tab.is-active { color: var(--navy); border-bottom-color: var(--naranja); }
+.exp-tab-n { min-width: 1.35rem; height: 1.35rem; border-radius: 999px; background: #FDECEA; color: #B42318; font-size: .72rem; display: inline-grid; place-items: center; padding: 0 .35rem; }
+.exp-panel:focus { outline: none; }
+
+/* ---------- Indicadores de cada sección ---------- */
+.fc-kpis { margin: 0 0 1rem; }
+.fc-kpis .rep-kpi-value { font-size: 1.45rem; }
+.fc-kpis .rep-kpi-value small { font-size: .8rem; font-weight: 600; color: var(--texto); }
+.fc-kpis .fc-kpi--good { border-left: 4px solid #2E9E63; }
+.fc-kpis .fc-kpi--warning { border-top: 1px solid var(--linea); border-left: 4px solid #E0A526; }
+.fc-kpis .fc-kpi--critical { border-top: 1px solid var(--linea); border-left: 4px solid #C43A2B; }
+.fc-kpis--2 { grid-template-columns: repeat(2, 1fr); align-content: start; }
+.fc-kpis--4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 991.98px) { .fc-kpis--4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Listas genéricas ---------- */
+.fc-list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .75rem 1.5rem; }
+.fc-list-head p { max-width: 70ch; }
+.fc-toolbar .toolbar-search { flex: 1 1 220px; }
+.fc-toolbar .fc-filter { width: auto; flex: 0 1 200px; }
+@media (max-width: 575.98px) { .fc-toolbar .fc-filter { flex: 1 1 100%; } }
+.fc-table td { white-space: nowrap; }
+.fc-table td.fc-wrap { white-space: normal; min-width: 220px; max-width: 360px; }
+.fc-table th.num, .fc-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.fc-table .row-actions { flex-wrap: nowrap; }
+.fc-table-sm { font-size: .86rem; }
+.fc-var { color: #9A6200 !important; font-weight: 600; }
+.sw + .fc-st, td .sw { vertical-align: -.05em; }
+
+/* ---------- Mantenimientos programados ---------- */
+.fc-progs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.fc-prog { font: inherit; text-align: left; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: .85rem 1rem; display: flex; flex-direction: column; gap: .35rem; }
+.fc-prog:hover { border-color: var(--navy); }
+.fc-prog--critical { border-left: 4px solid #C43A2B; }
+.fc-prog--warning { border-left: 4px solid #E0A526; }
+.fc-prog-top { display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
+.fc-prog-top strong { font-family: var(--f-titulo); color: var(--navy); }
+.fc-prog .meter { margin: .2rem 0; }
+.fc-prog-row { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--texto); }
+.fc-prog-rest { font-size: .85rem; font-weight: 600; color: var(--tinta); }
+
+/* ---------- Línea de tiempo ---------- */
+.fc-tl-filters { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .25rem; }
+.fc-chip { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--linea); background: var(--blanco); color: #8794A1; font-size: .82rem; font-weight: 600; padding: .3rem .65rem; border-radius: 999px; text-decoration: line-through; text-decoration-color: rgba(135, 148, 161, .6); }
+.fc-chip.is-on { color: var(--navy); text-decoration: none; border-color: #B7C2CC; }
+.fc-chip span { font-weight: 500; color: var(--texto); }
+.fc-chip.is-on i { color: var(--ev); }
+.fc-tl-tools { padding: .75rem 0 1rem; border-bottom: 0; }
+.fc-history .more-row { border-top: 0; padding-left: 0; }
+
+/* Color de cada tipo de acontecimiento */
+.fc-ev-documento { --ev: #6A5FC1; } .fc-ev-mantenimiento { --ev: #E0620F; } .fc-ev-combustible { --ev: #24506B; }
+.fc-ev-inspeccion { --ev: #1D6670; } .fc-ev-incidente { --ev: #C43A2B; } .fc-ev-llanta { --ev: #8A5A00; }
+.fc-ev-conductor { --ev: #4A3F8C; } .fc-ev-kilometraje { --ev: #5C6874; } .fc-ev-gasto { --ev: #6B7785; }
+.fc-ev-despacho { --ev: #1E7A4C; } .fc-ev-novedad { --ev: #A3400B; }
+
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl-month { font-family: var(--f-titulo); font-weight: 700; font-size: .95rem; color: var(--navy); padding: 1rem 0 .5rem 0; text-transform: none; }
+.tl-month:first-child { padding-top: .25rem; }
+.tl-item { display: grid; grid-template-columns: 92px 34px 1fr; align-items: start; position: relative; }
+.tl-item::before { content: ''; position: absolute; left: 108px; top: 0; bottom: 0; width: 2px; background: var(--linea); }
+.tl-date { font-size: .82rem; font-weight: 600; color: var(--tinta); padding-top: .65rem; text-align: right; padding-right: .75rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.tl-date small { display: block; font-weight: 500; color: var(--texto); }
+.tl-dot { position: relative; z-index: 1; width: 30px; height: 30px; margin-top: .45rem; border-radius: 50%; background: var(--blanco); border: 2px solid var(--ev); color: var(--ev); display: grid; place-items: center; font-size: .85rem; }
+.tl-item.is-alert .tl-dot { background: var(--ev); color: var(--blanco); }
+.tl-card { font: inherit; text-align: left; width: 100%; background: none; border: 1px solid transparent; border-radius: var(--radio); padding: .5rem .75rem .65rem; margin: 0 0 .25rem .4rem; display: flex; flex-direction: column; gap: .15rem; }
+.tl-card:hover, .tl-card:focus-visible { background: var(--blanco); border-color: var(--linea); }
+.tl-title { font-weight: 600; color: var(--navy); }
+.tl-item.is-alert .tl-title { color: var(--ev); }
+.tl-detail { font-size: .86rem; color: var(--tinta); line-height: 1.45; }
+.tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; font-size: .78rem; color: var(--texto); font-variant-numeric: tabular-nums; }
+.tl-sep { width: 3px; height: 3px; border-radius: 50%; background: #B7C2CC; margin: 0 .3rem; }
+.tl--compact .tl-item { grid-template-columns: 76px 30px 1fr; }
+.tl--compact .tl-item::before { left: 90px; }
+.tl--compact .tl-dot { width: 26px; height: 26px; font-size: .78rem; }
+@media (max-width: 575.98px) {
+  .tl-item { grid-template-columns: 30px 1fr; }
+  .tl-item::before { left: 14px; }
+  .tl-date { grid-column: 2; grid-row: 1; text-align: left; padding: .5rem 0 0 .4rem; }
+  .tl-date small { display: inline; margin-left: .3rem; }
+  .tl-dot { grid-column: 1; grid-row: 1 / span 2; width: 26px; height: 26px; }
+  .tl-card { grid-column: 2; grid-row: 2; padding-top: .1rem; }
+  .tl--compact .tl-item { grid-template-columns: 30px 1fr; }
+  .tl--compact .tl-item::before { left: 14px; }
+}
+
+/* ---------- Diagrama de llantas ---------- */
+.tire-map { max-width: 320px; margin: 0 auto; }
+.tire-map svg { width: 100%; height: auto; display: block; }
+.tire-frame { fill: var(--gris); stroke: #C5CED6; stroke-width: 1.5; }
+.tire-cab { fill: #DCE5ED; stroke: #A9C0D3; }
+.tire-cabtext { font: 600 11px var(--f-texto); fill: var(--azul); }
+.tire-axle { stroke: #8794A1; stroke-width: 4; stroke-linecap: round; }
+.tire-axletext { font: 600 10.5px var(--f-texto); fill: var(--texto); }
+.tire { cursor: pointer; outline: none; }
+.tire rect { stroke-width: 2; transition: stroke-width .15s; }
+.tire:hover rect, .tire:focus-visible rect { stroke-width: 4; stroke: var(--naranja); }
+.tire-good rect { fill: #2E9E63; stroke: #1E7A4C; }
+.tire-warn rect { fill: #E0A526; stroke: #9A6200; }
+.tire-bad rect { fill: #C43A2B; stroke: #8E1F14; }
+.tire-empty rect { fill: var(--blanco); stroke: #A3AEB8; stroke-dasharray: 4 3; }
+.tire-code { font: 600 9.5px var(--f-texto); fill: var(--tinta); }
+.tire-mm { font: 700 11px var(--f-titulo); fill: var(--blanco); }
+.tire-empty .tire-code { fill: var(--texto); }
+.sw.tire-good { background: #2E9E63; } .sw.tire-warn { background: #E0A526; } .sw.tire-bad { background: #C43A2B; } .sw.tire-empty { background: var(--blanco); border: 1px dashed #A3AEB8; }
+
+/* ---------- Conductores ---------- */
+.fc-driver-card { display: flex; gap: 1rem; align-items: flex-start; }
+.fc-driver-card .avatar { width: 48px; height: 48px; font-size: 1rem; }
+.fc-driver-card .fc-dl { flex: 1; }
+
+/* ---------- Inspección ---------- */
+.fc-inspect-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.fc-inspect-cta h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .2rem; }
+.fc-inspect-cta p { margin: 0; color: var(--texto); }
+.fc-check { border: 0; padding: 0; margin: 0; }
+.fc-check-tools { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .6rem; }
+.fc-check-note { font-size: .8rem; color: var(--texto); }
+.fc-check-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--linea); border-radius: var(--radio); }
+.fc-check-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: .6rem .8rem; border-bottom: 1px solid var(--linea); }
+.fc-check-row:last-child { border-bottom: 0; }
+.fc-check-name { font-weight: 600; font-size: .92rem; }
+.fc-seg { display: inline-flex; border: 1px solid var(--linea); border-radius: var(--radio-s); overflow: hidden; }
+.fc-seg-btn { padding: .5rem .75rem; font-size: .84rem; font-weight: 600; color: var(--texto); background: var(--blanco); cursor: pointer; border-right: 1px solid var(--linea); user-select: none; min-height: 40px; display: inline-flex; align-items: center; }
+.fc-seg-btn:last-of-type { border-right: 0; }
+.btn-check:focus-visible + .fc-seg-btn { outline: 3px solid var(--naranja); outline-offset: -3px; }
+.btn-check:checked + .fc-seg-bueno { background: var(--ok); color: var(--blanco); }
+.btn-check:checked + .fc-seg-atencion { background: #C43A2B; color: var(--blanco); }
+.btn-check:checked + .fc-seg-na { background: #5C6874; color: var(--blanco); }
+@media (max-width: 575.98px) {
+  .fc-check-row { flex-direction: column; align-items: stretch; }
+  .fc-seg { display: grid; grid-template-columns: 1fr 1.4fr 1fr; }
+  .fc-seg-btn { justify-content: center; text-align: center; padding: .55rem .3rem; min-height: 46px; }
+}
+.fc-checkview { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .35rem .75rem; }
+.fc-checkview li { display: flex; justify-content: space-between; gap: .5rem; font-size: .88rem; padding: .35rem .55rem; border-radius: var(--radio-s); background: var(--gris); }
+.fc-checkview li.is-atencion { background: #FDECEA; color: #8E1F14; }
+.fc-checkview li.is-bueno strong { color: var(--ok); }
+
+/* ---------- Formularios y detalle ---------- */
+.fc-intro { display: flex; gap: .5rem; align-items: flex-start; font-size: .9rem; background: var(--gris); border-radius: var(--radio-s); padding: .65rem .8rem; margin-bottom: 1rem; }
+.fc-intro i { color: var(--azul); margin-top: .1rem; }
+.fc-info { margin: 0; padding: .55rem .8rem; background: var(--gris); border-radius: var(--radio-s); font-size: .92rem; }
+.fc-info:empty { display: none; }
+.fc-field[hidden] { display: none !important; }
+.fc-files { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .3rem; }
+.fc-files li { display: flex; align-items: center; gap: .5rem; font-size: .88rem; }
+.fc-files li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-files-del { font-size: .82rem; color: #B42318; display: inline-flex; gap: .3rem; align-items: center; }
+.fc-attach { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .5rem; }
+.fc-attach-btn { width: 100%; display: flex; gap: .6rem; align-items: center; text-align: left; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio-s); padding: .45rem; font: inherit; }
+.fc-attach-btn:hover { border-color: var(--navy); }
+.fc-attach-btn img { width: 48px; height: 48px; object-fit: cover; border-radius: 3px; background: var(--gris); }
+.fc-attach-btn i { font-size: 1.6rem; color: #B42318; width: 48px; text-align: center; }
+.fc-attach-btn span { display: flex; flex-direction: column; min-width: 0; font-size: .84rem; }
+.fc-attach-btn strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--navy); }
+.fc-attach-btn small { color: var(--texto); }
+.fc-chain { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .9rem; }
+.fc-chain li.is-current { font-weight: 600; }
+.fc-chain .td-sub { display: none; }
+.fc-links { margin: 0 0 .75rem; padding-left: 1.1rem; font-size: .9rem; }
+.fc-detalle-footer { flex-wrap: wrap; }
+.fc-detalle-acciones { display: inline-flex; flex-wrap: wrap; gap: .5rem; }
+.fc-exports { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ---------- Impresión del expediente ---------- */
+@media print {
+  .printing-exp .sidebar, .printing-exp .topbar, .printing-exp .no-print, .printing-exp .toast-container, .printing-exp .modal,
+  .printing-exp .exp-actions, .printing-exp .fc-toolbar, .printing-exp .row-actions, .printing-exp .fc-list-head .btn,
+  .printing-exp .exp-km .btn, .printing-exp .fc-tl-filters, .printing-exp .fc-tl-tools, .printing-exp .more-row,
+  .printing-exp .chart-head .btn, .printing-exp #vista-despachos, .printing-exp #vista-monitoreo, .printing-exp #vista-indicadores, .printing-exp #vista-vehiculos { display: none !important; }
+  .printing-exp .app-shell { display: block !important; }
+  .printing-exp .admin-main { padding: 0; }
+  .printing-exp .panel, .printing-exp .vital, .printing-exp .tl-item, .printing-exp .rep-kpi { break-inside: avoid; box-shadow: none; }
+  .printing-exp .table-responsive { overflow: visible; }
+  .printing-exp .exp-head { grid-template-columns: 160px 1fr; }
+  .printing-exp .exp-vitals { grid-template-columns: repeat(5, 1fr); }
+  .printing-exp .odo span, .printing-exp .odo, .printing-exp .tl-dot, .printing-exp .fc-st, .printing-exp .exp-head, .printing-exp .vital { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vital, .fc-prog, .tire rect { transition: none; }
+}

@@ -40,9 +40,13 @@ C = S['contacto']
 DOMINIO = MARCA['dominio'].rstrip('/')
 ANIO = datetime.date.today().year
 ANIOS = ANIO - MARCA['fundacion'] if MARCA.get('fundacion') else None
-VERSION = '18'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
+VERSION = '27'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
 
 CDN = {
+    'leafletcss': ('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+                   'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='),
+    'leaflet': ('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+                'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='),
     'bootstrap': ('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
                   'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH'),
     'icons': ('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',
@@ -584,9 +588,13 @@ def scripts(extra=()):
     base.append(f'<script defer src="assets/js/config.js?v={VERSION}"></script>')
     base.append(f'<script defer src="assets/js/main.js?v={VERSION}"></script>')
     base.append(f'<script defer src="assets/js/contact.js?v={VERSION}"></script>')
-    for nombre in ('slider', 'gallery', 'tracking'):
+    for nombre in ('slider', 'cargas', 'gallery', 'tracking'):
         if nombre in extra:
             base.append(f'<script defer src="assets/js/{nombre}.js?v={VERSION}"></script>')
+    if 'portal' in extra:  # portal de seguimiento de demostración (cticol-mvp/)
+        base.append(f'<script defer src="{CDN["leaflet"][0]}" integrity="{CDN["leaflet"][1]}" crossorigin=""></script>')
+        for nombre in ('data', 'storage', 'simulacion', 'mapa', 'tracking'):
+            base.append(f'<script defer src="cticol-mvp/js/{nombre}.js?v={VERSION}"></script>')
     base.append(f'<script defer src="assets/js/animations.js?v={VERSION}"></script>')
     return '\n'.join(base)
 
@@ -865,28 +873,65 @@ def pag_inicio():
     swiper_css = f'<link rel="stylesheet" href="{CDN["swipercss"][0]}" integrity="{CDN["swipercss"][1]}" crossorigin="anonymous">'
     return pagina('index.html', f"{MARCA['nombre']} | Transporte de carga general, pesada y sobredimensionada",
                   'Transporte terrestre de carga general, mercancía seca, carga pesada, maquinaria amarilla y carga sobredimensionada en Colombia. Solicite su cotización.',
-                  'index.html', cuerpo, js=('swiper', 'slider'), extra_css=swiper_css, extra_head=precarga, body_cls='page-home')
+                  'index.html', cuerpo, js=('swiper', 'slider', 'cargas'), extra_css=swiper_css, extra_head=precarga, body_cls='page-home')
 
 
 def cargas_html():
-    """Inicio: una foto del cliente por tipo de carga («Movemos lo que impulsa tu negocio»)."""
+    """Inicio: una foto del cliente por tipo de carga («Movemos lo que impulsa tu negocio»).
+    Las fotos de las tarjetas van en lienzo 4:3 con el vehículo completo (tools/imagenes.py, opción lienzo).
+    Al hacer clic en la foto se abre el visor (assets/js/cargas.js): foto completa sin lienzo (tipos/completa/),
+    descripción, resumen del servicio, «Cotizar esta carga» y enlace al servicio. Sin JavaScript, el enlace abre la foto."""
     cargas = S.get('cargas', [])
     if not cargas:
         return ''
-    tarjetas = ''.join(f'''<li class="cargo" data-reveal-item>
-      <div class="cargo-media">{img('tipos/' + c['id'], c['alt'], sizes='(min-width: 1200px) 24vw, (min-width: 768px) 45vw, 100vw')}</div>
+    sv = {x['id']: x for x in SERVICIOS}
+    tarjetas = []
+    for i, c in enumerate(cargas):
+        full = variantes('tipos/completa/' + c['id'])
+        servicio = sv.get(c.get('servicio', ''), {})
+        srcset = ', '.join(f'assets/img/tipos/completa/{c["id"]}-{a}.webp {a}w' for a, _ in full)
+        ancho, alto = tamano(full[-1][1])
+        url = f'servicios.html#{servicio["id"]}' if servicio else ''
+        datos = (f' data-cargo-view="{i}" data-titulo="{e(c["nombre"])}" data-texto="{e(c["texto"])}"'
+                 f' data-resumen="{e(servicio.get("resumen", ""))}" data-servicio="{e(servicio.get("nombre", ""))}"'
+                 f' data-url="{e(url)}"'
+                 f' data-carga="{e(CARGA_DE.get(c.get("servicio", ""), ""))}" data-alt="{e(c["alt"])}"'
+                 f' data-srcset="{srcset}" data-w="{ancho}" data-h="{alto}"')
+        tarjetas.append(f'''<li class="cargo" data-reveal-item>
+      <a class="cargo-media" href="assets/img/tipos/completa/{c['id']}-{full[-1][0]}.webp"{datos}>{img('tipos/' + c['id'], c['alt'], sizes='(min-width: 1200px) 24vw, (min-width: 768px) 45vw, 100vw')}<span class="visually-hidden">Ver la foto completa: {e(c['nombre'])}</span></a>
       <div class="cargo-body"><h3>{e(c['nombre'])}</h3><p>{e(c['texto'])}</p>
         {cotizar('cargo-link', 'Cotizar esta carga', c.get('servicio', ''))}</div>
-    </li>''' for c in cargas)
+    </li>''')
     return f'''<section class="section section--tight cargo-sec" aria-labelledby="t-cargas">
   <div class="container">
     <div class="sec-head" data-reveal>
       <p class="kicker">{e(MARCA['razonSocial'])}</p><h2 id="t-cargas">Movemos lo que impulsa tu negocio</h2>
       <p>Transporte terrestre de carga por carretera a nivel nacional, con el vehículo adecuado para cada tipo de mercancía.</p>
     </div>
-    <ul class="cargo-grid">{tarjetas}</ul>
+    <ul class="cargo-grid">{''.join(tarjetas)}</ul>
   </div>
-</section>'''
+</section>
+<dialog class="cargo-viewer" aria-labelledby="cv-titulo" data-cargo-dialog>
+  <div class="cv-shell">
+    <figure class="cv-stage"><img class="cv-img" alt="" sizes="(min-width: 992px) 64vw, 100vw" data-cv-img></figure>
+    <div class="cv-info">
+      <button type="button" class="cv-close" data-cv-close aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      <p class="cv-servicio" data-cv-servicio></p>
+      <h2 class="cv-titulo" id="cv-titulo" data-cv-titulo></h2>
+      <p class="cv-texto" data-cv-texto></p>
+      <p class="cv-resumen" data-cv-resumen></p>
+      <div class="cv-acciones">
+        <a class="btn-cta" href="{e(wa_link())}" target="_blank" rel="noopener" data-quote-open data-cv-cotizar>Cotizar esta carga<span class="visually-hidden"> (abre el asistente de WhatsApp)</span></a>
+        <a class="cv-link" href="servicios.html" data-cv-url>Ver el servicio</a>
+      </div>
+      <div class="cv-nav">
+        <button type="button" class="cv-btn" data-cv-prev aria-label="Tipo de carga anterior"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+        <span class="cv-count" aria-live="polite" data-cv-count></span>
+        <button type="button" class="cv-btn" data-cv-next aria-label="Tipo de carga siguiente"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </div>
+</dialog>'''
 
 
 def bloque_pend(titulo, aprobado):
@@ -1007,19 +1052,24 @@ def pag_mv(clave, archivo, titulo, sub, icono, foto, alt):
                   archivo, cuerpo, og_img=img_src(foto))
 
 
+def completa(base):
+    # Foto original sin lienzo (tipos/completa/): el difuminado lo pone .svc-stage, así no hay doble difuminado.
+    return base.replace('tipos/', 'tipos/completa/', 1)
+
+
 def pag_servicios():
     chips = ''.join(f'<li><a href="#{s["id"]}"><i class="bi bi-{s["icono"]}" aria-hidden="true"></i>{e(s["corto"])}</a></li>' for s in SERVICIOS)
     filas = []
     for i, s in enumerate(SERVICIOS):
         filas.append(f'''<article class="svc-row{' svc-row--rev' if i % 2 else ''}" id="{s['id']}" aria-labelledby="t-{s['id']}">
-    <figure class="svc-row-media photo-frame" data-reveal="img">{img(s['foto'], s['fotoAlt'], sizes='(min-width: 992px) 50vw, 100vw')}</figure>
+    <figure class="svc-row-media svc-stage photo-frame" data-reveal="img" style="background-image: url('{img_src(completa(s['foto']), 400)}')">{img(completa(s['foto']), s['fotoAlt'], sizes='(min-width: 992px) 50vw, 100vw')}</figure>
     <div class="svc-row-body" data-reveal>
       <h2 id="t-{s['id']}"><i class="bi bi-{s['icono']}" aria-hidden="true"></i>{e(s['nombre'])}</h2>
       <p class="lead-p">{e(s['resumen'])}</p>
       <div class="btn-row">{cotizar('btn-cta', carga=s['id'])}</div>
     </div>
   </article>''')
-    cuerpo = f'''{banner('Servicios', 'Transporte terrestre de contenedores, granel, carga líquida, carga suelta, maquinaria y carga extra dimensionada.', 'company/servicios', 'Tractomula Kenworth azul con plataforma carpada en una carretera de montaña al atardecer', [], pos='center 60%')}
+    cuerpo = f'''{banner('Servicios', 'Transporte terrestre de contenedores, granel, carga líquida, carga suelta, maquinaria y carga extra dimensionada.', 'company/servicios', 'Tractomula Kenworth azul de placa XID909 con remolque carpado en un muelle de cargue', [], pos='center')}
 <nav class="svc-jump" aria-label="Servicios en esta página"><div class="container"><ul>{chips}</ul></div></nav>
 <section class="section" aria-label="Catálogo de servicios"><div class="container svc-rows">{''.join(filas)}</div></section>
 {cta_band()}'''
@@ -1122,7 +1172,103 @@ def banda_respaldo(ident):
             f'{sec_head("Respaldo en cada viaje", "", ident)}{resp}</div></section>')
 
 
+def portal_demo():
+    """Portal de seguimiento de DEMOSTRACIÓN (2026-11-28): el MVP de cticol-mvp/ dentro de rastreo.html, con el header,
+    el logo y la línea amarilla del sitio. Datos ficticios en el navegador (LocalStorage); el panel administrativo de
+    prueba es cticol-mvp/admin.html. Solo en modo revisión y con rastreo.demo = true (ver README)."""
+    # La url() de --trk-foto se resuelve desde cticol-mvp/css/portal.css (donde se usa), no desde la página
+    foto = '../../' + img_src('company/porque-elegirnos', 1280)
+    return f'''<div class="trk" style="--trk-foto: url('{foto}'); --trk-foto-pos: 80% 58%">
+  <div class="trk-demo-bar"><div class="container">
+    <p><i class="bi bi-info-circle" aria-hidden="true"></i>Versión de demostración de la plataforma de rastreo: los envíos, clientes y vehículos son ficticios.</p>
+    <a class="trk-admin-btn" href="cticol-mvp/admin.html"><i class="bi bi-person-lock" aria-hidden="true"></i>Panel administrativo de prueba</a>
+  </div></div>
+
+  <section class="trk-hero" id="consulta" aria-labelledby="titulo">
+    <div class="hero-banner">
+      <div class="container">
+        <h1 id="titulo" class="trk-title">Seguimiento de carga</h1>
+        <p class="hero-lede">Consulta el estado de tu mercancía de manera fácil y segura.</p>
+        <span class="hero-rule" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="container">
+      <form class="search-card" id="form-consulta" novalidate>
+        <div class="search-card-body">
+          <div class="search-row">
+            <label for="remesa" class="search-label">Número de remesa o manifiesto:</label>
+            <div class="search-input-wrap">
+              <i class="bi bi-upc-scan" aria-hidden="true"></i>
+              <input id="remesa" name="remesa" class="form-control search-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="CTI-2026-00125" aria-describedby="remesa-ayuda remesa-error" required>
+            </div>
+            <button class="btn btn-brand btn-lg" type="submit" id="btn-consultar">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span class="btn-label">Consultar envío</span>
+              <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="search-error" id="remesa-error" role="alert"></p>
+          <div class="search-foot">
+            <p class="search-help" id="remesa-ayuda">Lo encuentras en la parte superior de la remesa o del manifiesto de carga.</p>
+            <div class="demo-codes">
+              <p class="demo-codes-title">Remesas de prueba:</p>
+              <ul class="demo-codes-list" id="codigos-demo" aria-label="Remesas de prueba"></ul>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="result" id="resultado" aria-live="polite" hidden>
+    <div class="container" id="resultado-contenido"></div>
+  </section>
+
+  <section class="how" id="como-funciona" aria-labelledby="t-como">
+    <div class="container">
+      <div class="how-head">
+        <h2 id="t-como">Cómo funciona el seguimiento</h2>
+        <p>Cada vez que tu carga avanza, el equipo de despachos registra el movimiento y queda visible aquí.</p>
+      </div>
+      <ol class="trk-steps">
+        <li><h3>Ubica tu número</h3><p>Está en la remesa o el manifiesto que recibes al despachar, con el formato CTI-2026-00125.</p></li>
+        <li><h3>Consulta el envío</h3><p>Escríbelo en el buscador. No necesitas usuario ni contraseña.</p></li>
+        <li><h3>Revisa el recorrido</h3><p>Verás el estado actual, el vehículo asignado y el historial de movimientos con fecha y hora.</p></li>
+        <li><h3>Recibe tu carga</h3><p>Si se presenta una novedad en la vía te la mostramos de inmediato; al entregar, queda la confirmación.</p></li>
+      </ol>
+      <div class="states-legend">
+        <h3>Los estados de tu envío</h3>
+        <ul id="leyenda-estados"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="trk-admin" aria-labelledby="t-admin">
+    <div class="container trk-admin-row">
+      <div>
+        <h2 id="t-admin">Así lo actualiza el equipo de despachos</h2>
+        <p>En el panel administrativo se crean los despachos, se cambia el estado, se registran novedades y se ve la flota en el mapa. Lo que se guarda allí aparece en esta página al instante.</p>
+        <p class="trk-admin-cred">Acceso de prueba: <strong>admin@cticoldemo.com</strong> · contraseña <strong>CTICOL2026</strong></p>
+      </div>
+      <a class="btn btn-brand btn-lg" href="cticol-mvp/admin.html"><i class="bi bi-person-lock" aria-hidden="true"></i>Abrir el panel administrativo</a>
+    </div>
+  </section>
+
+  <div class="toast-container position-fixed bottom-0 start-0 p-3">
+    <div id="toast-sync" class="toast toast-sync" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-body"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span id="toast-sync-text">La información del envío se actualizó.</span></div>
+    </div>
+  </div>
+</div>'''
+
+
 def pag_rastreo():
+    if REVISION and S.get('rastreo', {}).get('demo'):
+        css = (f'<link rel="stylesheet" href="{CDN["leafletcss"][0]}" integrity="{CDN["leafletcss"][1]}" crossorigin="">\n'
+               f'  <link rel="stylesheet" href="cticol-mvp/css/portal.css?v={VERSION}">')
+        return pagina('rastreo.html', f"Rastrear envío | {MARCA['nombre']}",
+                      f"Consulte el estado de su envío con {MARCA['nombre']} con el número de remesa o manifiesto. Versión de demostración.",
+                      'rastreo.html', portal_demo(), js=('portal',), extra_css=css, body_cls='page-portal')
     desp = linea_wa(S.get('rastreo', {}).get('lineaWhatsapp', 'Despachos'))
     url = S.get('rastreo', {}).get('url', '')
     if url.startswith('https://'):

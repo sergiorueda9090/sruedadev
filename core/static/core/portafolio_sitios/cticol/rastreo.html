@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="es-CO" data-modo="publicacion">
+<html lang="es-CO" data-modo="revision">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rastrear envío | CTICOL</title>
   <script>document.documentElement.classList.add('js')</script>
-  <meta name="description" content="Consulte el estado de su envío con CTICOL. Vehículos con rastreo GPS 24/7.">
+  <meta name="description" content="Consulte el estado de su envío con CTICOL con el número de remesa o manifiesto. Versión de demostración.">
+  <meta name="robots" content="noindex">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CO">
   <meta property="og:site_name" content="CTICOL">
   <meta property="og:title" content="Rastrear envío | CTICOL">
-  <meta property="og:description" content="Consulte el estado de su envío con CTICOL. Vehículos con rastreo GPS 24/7.">
+  <meta property="og:description" content="Consulte el estado de su envío con CTICOL con el número de remesa o manifiesto. Versión de demostración.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0B1928">
   <link rel="icon" href="assets/img/logo/favicon.ico" sizes="48x48">
@@ -23,12 +24,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
-  <link rel="stylesheet" href="assets/css/styles.css?v=18">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=18">
-  <link rel="stylesheet" href="assets/css/animations.css?v=18">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="cticol-mvp/css/portal.css?v=27">
+  <link rel="stylesheet" href="assets/css/styles.css?v=27">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=27">
+  <link rel="stylesheet" href="assets/css/animations.css?v=27">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Compañía Transportadora e Inversiones de Colombia S.A.S.", "alternateName": "CTICOL", "description": "Empresa colombiana de transporte terrestre de carga general, mercancía seca, carga pesada y sobredimensionada.", "email": "c.operaciones@cticol.com", "areaServed": {"@type": "Country", "name": "Colombia"}, "contactPoint": [{"@type": "ContactPoint", "telephone": "+573164732031", "contactType": "sales", "availableLanguage": "es", "areaServed": "CO"}, {"@type": "ContactPoint", "telephone": "+573202104726", "contactType": "Contabilidad", "availableLanguage": "es", "areaServed": "CO"}, {"@type": "ContactPoint", "telephone": "+573150596460", "contactType": "PQRS", "availableLanguage": "es", "areaServed": "CO"}, {"@type": "ContactPoint", "telephone": "+573160102957", "contactType": "Tesorería", "availableLanguage": "es", "areaServed": "CO"}], "legalName": "Compañía Transportadora e Inversiones de Colombia S.A.S.", "foundingDate": "2019"}</script>
 </head>
-<body class="">
+<body class="page-portal">
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 <div class="topbar"><div class="container topbar-row"><ul class="topbar-info"><li class="topbar-exp"><i class="bi bi-award" aria-hidden="true"></i>Desde 2019 en el mercado</li></ul><a class="topbar-track" href="rastreo.html"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Rastrear envío</a></div></div>
 <header class="site-header" data-header>
@@ -38,7 +41,7 @@
       <ul class="nav-list"><li><a href="index.html">Inicio</a></li><li class="has-sub"><a href="nosotros.html">Quiénes somos</a><button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-nosotros"><i class="bi bi-chevron-down" aria-hidden="true"></i><span class="visually-hidden">Ver las páginas de Quiénes somos</span></button><ul class="sub" id="sub-nosotros"><li><a href="nosotros.html"><i class="bi bi-building" aria-hidden="true"></i>Quiénes somos</a></li><li><a href="mision.html"><i class="bi bi-bullseye" aria-hidden="true"></i>Misión</a></li><li><a href="vision.html"><i class="bi bi-binoculars" aria-hidden="true"></i>Visión</a></li></ul></li><li><a href="servicios.html">Servicios</a></li><li><a href="proyectos.html">Proyectos</a></li><li><a href="cobertura.html">Cobertura</a></li></ul>
       <div class="nav-extra">
         <a class="btn-line" href="rastreo.html"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i>Rastrear envío</a>
-        <ul class="social social--menu" aria-label="Redes sociales"><li><a class="social-btn social-btn--whatsapp" href="https://wa.me/573164732031?text=Hola%2C%20CTICOL.%20Quiero%20solicitar%20una%20cotizaci%C3%B3n%20de%20transporte%20de%20carga." target="_blank" rel="noopener" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span class="visually-hidden">WhatsApp de CTICOL (se abre en una pestaña nueva)</span></a></li></ul>
+        <ul class="social social--menu" aria-label="Redes sociales"><li><span class="social-btn social-btn--off" title="Facebook: por configurar"><i class="bi bi-facebook" aria-hidden="true"></i><span class="visually-hidden">Facebook: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="Instagram: por configurar"><i class="bi bi-instagram" aria-hidden="true"></i><span class="visually-hidden">Instagram: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="LinkedIn: por configurar"><i class="bi bi-linkedin" aria-hidden="true"></i><span class="visually-hidden">LinkedIn: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="YouTube: por configurar"><i class="bi bi-youtube" aria-hidden="true"></i><span class="visually-hidden">YouTube: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="TikTok: por configurar"><i class="bi bi-tiktok" aria-hidden="true"></i><span class="visually-hidden">TikTok: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="X: por configurar"><i class="bi bi-twitter-x" aria-hidden="true"></i><span class="visually-hidden">X: por configurar</span></span></li><li><a class="social-btn social-btn--whatsapp" href="https://wa.me/573164732031?text=Hola%2C%20CTICOL.%20Quiero%20solicitar%20una%20cotizaci%C3%B3n%20de%20transporte%20de%20carga." target="_blank" rel="noopener" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span class="visually-hidden">WhatsApp de CTICOL (se abre en una pestaña nueva)</span></a></li></ul>
       </div>
     </nav>
     <div class="header-actions">
@@ -50,34 +53,83 @@
   <div class="hazard" aria-hidden="true"></div>
 </header>
 <main id="contenido" tabindex="-1">
-<section class="page-banner" style="--ar: 2048 / 1366">
-  <figure class="page-banner-photo"><img src="assets/img/hero/carga-general-960.webp" srcset="assets/img/hero/carga-general-640.webp 640w, assets/img/hero/carga-general-960.webp 960w, assets/img/hero/carga-general-1440.webp 1440w, assets/img/hero/carga-general-2048.webp 2048w" sizes="(min-width: 992px) 72vw, 100vw" width="2048" height="1366" alt="Tractocamión con furgón en una carretera de montaña" loading="eager" decoding="async" fetchpriority="high" style="object-position:center"></figure>
-  <div class="container page-banner-inner">
-    <div class="page-banner-text">
-      <nav class="crumbs" aria-label="Ruta de navegación"><ol><li><a href="index.html">Inicio</a></li><li aria-current="page">Rastrear envío</li></ol></nav>
-      <h1 class="page-title">Rastrear envío</h1>
-      <p class="page-lede">Sepa dónde va su carga.</p>
+<div class="trk" style="--trk-foto: url('../../assets/img/company/porque-elegirnos-1280.webp'); --trk-foto-pos: 80% 58%">
+  <div class="trk-demo-bar"><div class="container">
+    <p><i class="bi bi-info-circle" aria-hidden="true"></i>Versión de demostración de la plataforma de rastreo: los envíos, clientes y vehículos son ficticios.</p>
+    <a class="trk-admin-btn" href="cticol-mvp/admin.html"><i class="bi bi-person-lock" aria-hidden="true"></i>Panel administrativo de prueba</a>
+  </div></div>
+  <section class="trk-hero" id="consulta" aria-labelledby="titulo">
+    <div class="hero-banner">
+      <div class="container">
+        <h1 id="titulo" class="trk-title">Seguimiento de carga</h1>
+        <p class="hero-lede">Consulta el estado de tu mercancía de manera fácil y segura.</p>
+        <span class="hero-rule" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="container">
+      <form class="search-card" id="form-consulta" novalidate>
+        <div class="search-card-body">
+          <div class="search-row">
+            <label for="remesa" class="search-label">Número de remesa o manifiesto:</label>
+            <div class="search-input-wrap">
+              <i class="bi bi-upc-scan" aria-hidden="true"></i>
+              <input id="remesa" name="remesa" class="form-control search-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="24" placeholder="CTI-2026-00125" aria-describedby="remesa-ayuda remesa-error" required>
+            </div>
+            <button class="btn btn-brand btn-lg" type="submit" id="btn-consultar">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span class="btn-label">Consultar envío</span>
+              <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="search-error" id="remesa-error" role="alert"></p>
+          <div class="search-foot">
+            <p class="search-help" id="remesa-ayuda">Lo encuentras en la parte superior de la remesa o del manifiesto de carga.</p>
+            <div class="demo-codes">
+              <p class="demo-codes-title">Remesas de prueba:</p>
+              <ul class="demo-codes-list" id="codigos-demo" aria-label="Remesas de prueba"></ul>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="result" id="resultado" aria-live="polite" hidden>
+    <div class="container" id="resultado-contenido"></div>
+  </section>
+  <section class="how" id="como-funciona" aria-labelledby="t-como">
+    <div class="container">
+      <div class="how-head">
+        <h2 id="t-como">Cómo funciona el seguimiento</h2>
+        <p>Cada vez que tu carga avanza, el equipo de despachos registra el movimiento y queda visible aquí.</p>
+      </div>
+      <ol class="trk-steps">
+        <li><h3>Ubica tu número</h3><p>Está en la remesa o el manifiesto que recibes al despachar, con el formato CTI-2026-00125.</p></li>
+        <li><h3>Consulta el envío</h3><p>Escríbelo en el buscador. No necesitas usuario ni contraseña.</p></li>
+        <li><h3>Revisa el recorrido</h3><p>Verás el estado actual, el vehículo asignado y el historial de movimientos con fecha y hora.</p></li>
+        <li><h3>Recibe tu carga</h3><p>Si se presenta una novedad en la vía te la mostramos de inmediato; al entregar, queda la confirmación.</p></li>
+      </ol>
+      <div class="states-legend">
+        <h3>Los estados de tu envío</h3>
+        <ul id="leyenda-estados"></ul>
+      </div>
+    </div>
+  </section>
+  <section class="trk-admin" aria-labelledby="t-admin">
+    <div class="container trk-admin-row">
+      <div>
+        <h2 id="t-admin">Así lo actualiza el equipo de despachos</h2>
+        <p>En el panel administrativo se crean los despachos, se cambia el estado, se registran novedades y se ve la flota en el mapa. Lo que se guarda allí aparece en esta página al instante.</p>
+        <p class="trk-admin-cred">Acceso de prueba: <strong>admin@cticoldemo.com</strong> · contraseña <strong>CTICOL2026</strong></p>
+      </div>
+      <a class="btn btn-brand btn-lg" href="cticol-mvp/admin.html"><i class="bi bi-person-lock" aria-hidden="true"></i>Abrir el panel administrativo</a>
+    </div>
+  </section>
+  <div class="toast-container position-fixed bottom-0 start-0 p-3">
+    <div id="toast-sync" class="toast toast-sync" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-body"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span id="toast-sync-text">La información del envío se actualizó.</span></div>
     </div>
   </div>
-</section>
-<section class="section" aria-label="Consulta de envíos"><div class="container">
-  <div class="row gx-4 gy-5 gx-xl-5">
-    <div class="col-lg-7"><div class="track-box" data-reveal>
-  <p class="track-status"><i class="bi bi-tools" aria-hidden="true"></i>Plataforma de rastreo en desarrollo</p>
-  <h2>Consulte su envío con nuestro equipo de despachos</h2>
-  <p>Estamos construyendo la plataforma para rastrear envíos en línea. Mientras tanto, escríbanos el número de su remesa o manifiesto y le informamos dónde va su carga: nuestros vehículos tienen rastreo GPS 24/7.</p>
-  <form class="track-form" data-track-form novalidate data-wa="573164732031">
-    <div class="field"><label for="t-guia">Número de remesa, manifiesto o guía *</label><input id="t-guia" name="guia" required maxlength="60" autocomplete="off" aria-describedby="t-guia-h"><p class="field-hint" id="t-guia-h">Aparece en los documentos del despacho. Si no lo tiene, escriba la placa del vehículo o la fecha de cargue.</p><p class="field-err" id="e-guia"></p></div>
-    <div class="field"><label for="t-nombre">Su nombre o empresa *</label><input id="t-nombre" name="nombre" required maxlength="120" autocomplete="organization"><p class="field-err" id="e-nombre"></p></div>
-    <button class="btn-wa btn-lg" type="submit"><i class="bi bi-whatsapp" aria-hidden="true"></i>Consultar por WhatsApp</button>
-    <p class="form-send-hint"><i class="bi bi-whatsapp" aria-hidden="true"></i>Se abre WhatsApp de Logística o despachos (316 473 2031) con su consulta escrita: presione «Enviar».</p>
-    <div class="form-status" role="status" aria-live="polite" data-track-status></div>
-  </form>
-</div></div>
-    <div class="col-lg-5"><div class="contact-panel" data-reveal><h2>Otros canales</h2><ul class="contact-list"><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Logística o despachos</small><a href="https://wa.me/573164732031?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Log%C3%ADstica%20o%20despachos." target="_blank" rel="noopener">316 473 2031</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Contabilidad</small><a href="https://wa.me/573202104726?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Contabilidad." target="_blank" rel="noopener">320 210 4726</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>PQRS</small><a href="https://wa.me/573150596460?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20PQRS." target="_blank" rel="noopener">315 059 6460</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Tesorería</small><a href="https://wa.me/573160102957?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Tesorer%C3%ADa." target="_blank" rel="noopener">316 010 2957</a></span></li><li><i class="bi bi-envelope" aria-hidden="true"></i><span><small>Correo</small><a href="mailto:c.operaciones@cticol.com">c.operaciones@cticol.com</a></span></li></ul></div></div>
-  </div>
-</div></section>
-<section class="section section--navy section--tight" aria-labelledby="t-respaldo-r"><div class="container"><div class="sec-head " data-reveal><h2 id="t-respaldo-r">Respaldo en cada viaje</h2></div><ul class="backing backing--dark"><li data-reveal-item><i class="bi bi-geo-alt" aria-hidden="true"></i><h3>Rastreo GPS 24/7</h3><p>Nuestros vehículos tienen rastreo satelital las 24 horas, los 7 días de la semana, durante todo el trayecto.</p></li><li data-reveal-item><i class="bi bi-shield-check" aria-hidden="true"></i><h3>Pólizas de seguro de mercancía</h3><p>Su carga viaja amparada por pólizas de seguro de mercancía.</p></li><li data-reveal-item><i class="bi bi-person-badge" aria-hidden="true"></i><h3>Conductores capacitados</h3><p>Conductores preparados para el manejo seguro de la carga y la operación en carretera.</p></li><li data-reveal-item><i class="bi bi-truck" aria-hidden="true"></i><h3>Flota propia y tercerizada</h3><p>Turbos, camiones sencillos y tractomulas para ajustarnos al tamaño de cada despacho.</p></li></ul></div></section>
+</div>
 </main>
 <footer class="site-footer">
   <div class="hazard" aria-hidden="true"></div>
@@ -90,8 +142,8 @@
     </div>
     <div class="foot-col"><h2 class="foot-h">Empresa</h2><ul class="foot-links"><li><a href="index.html">Inicio</a></li><li><a href="nosotros.html">Quiénes somos</a></li><li><a href="mision.html">Misión</a></li><li><a href="vision.html">Visión</a></li><li><a href="servicios.html">Servicios</a></li><li><a href="proyectos.html">Proyectos</a></li><li><a href="cobertura.html">Cobertura</a></li><li><a href="rastreo.html">Rastrear envío</a></li></ul></div>
     <div class="foot-col"><h2 class="foot-h">Servicios</h2><ul class="foot-links"><li><a href="servicios.html#contenedores">Transporte de contenedores</a></li><li><a href="servicios.html#carga-granel">Transporte de carga a granel</a></li><li><a href="servicios.html#carga-liquida">Transporte de carga líquida</a></li><li><a href="servicios.html#carga-suelta">Transporte de carga suelta y mercancía seca</a></li><li><a href="servicios.html#maquinaria-carga-pesada">Transporte de maquinaria y carga pesada</a></li><li><a href="servicios.html#carga-extradimensionada">Transporte de carga extra dimensionada</a></li></ul></div>
-    <div class="foot-col"><h2 class="foot-h">Contacto</h2><ul class="foot-contact"><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Logística o despachos</small><a href="https://wa.me/573164732031?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Log%C3%ADstica%20o%20despachos." target="_blank" rel="noopener">316 473 2031</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Contabilidad</small><a href="https://wa.me/573202104726?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Contabilidad." target="_blank" rel="noopener">320 210 4726</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>PQRS</small><a href="https://wa.me/573150596460?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20PQRS." target="_blank" rel="noopener">315 059 6460</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Tesorería</small><a href="https://wa.me/573160102957?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Tesorer%C3%ADa." target="_blank" rel="noopener">316 010 2957</a></span></li><li><i class="bi bi-envelope" aria-hidden="true"></i><span><small>Correo</small><a href="mailto:c.operaciones@cticol.com">c.operaciones@cticol.com</a></span></li></ul></div>
-    <div class="foot-col"><h2 class="foot-h">Síganos</h2><ul class="social social--foot" aria-label="Redes sociales"><li><a class="social-btn social-btn--whatsapp" href="https://wa.me/573164732031?text=Hola%2C%20CTICOL.%20Quiero%20solicitar%20una%20cotizaci%C3%B3n%20de%20transporte%20de%20carga." target="_blank" rel="noopener" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span class="visually-hidden">WhatsApp de CTICOL (se abre en una pestaña nueva)</span></a></li></ul></div>
+    <div class="foot-col"><h2 class="foot-h">Contacto</h2><ul class="foot-contact"><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Logística o despachos</small><a href="https://wa.me/573164732031?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Log%C3%ADstica%20o%20despachos." target="_blank" rel="noopener">316 473 2031</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Contabilidad</small><a href="https://wa.me/573202104726?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Contabilidad." target="_blank" rel="noopener">320 210 4726</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>PQRS</small><a href="https://wa.me/573150596460?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20PQRS." target="_blank" rel="noopener">315 059 6460</a></span></li><li><i class="bi bi-whatsapp" aria-hidden="true"></i><span><small>Tesorería</small><a href="https://wa.me/573160102957?text=Hola%2C%20CTICOL.%20Me%20comunico%20con%20Tesorer%C3%ADa." target="_blank" rel="noopener">316 010 2957</a></span></li><li><i class="bi bi-envelope" aria-hidden="true"></i><span><small>Correo</small><a href="mailto:c.operaciones@cticol.com">c.operaciones@cticol.com</a></span></li><li><i class="bi bi-geo-alt" aria-hidden="true"></i><span><small>Dirección</small>Por definir: la oficina está en traslado.</span></li><li><i class="bi bi-clock" aria-hidden="true"></i><span><small>Horario</small>Por confirmar</span></li></ul></div>
+    <div class="foot-col"><h2 class="foot-h">Síganos</h2><ul class="social social--foot" aria-label="Redes sociales"><li><span class="social-btn social-btn--off" title="Facebook: por configurar"><i class="bi bi-facebook" aria-hidden="true"></i><span class="visually-hidden">Facebook: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="Instagram: por configurar"><i class="bi bi-instagram" aria-hidden="true"></i><span class="visually-hidden">Instagram: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="LinkedIn: por configurar"><i class="bi bi-linkedin" aria-hidden="true"></i><span class="visually-hidden">LinkedIn: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="YouTube: por configurar"><i class="bi bi-youtube" aria-hidden="true"></i><span class="visually-hidden">YouTube: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="TikTok: por configurar"><i class="bi bi-tiktok" aria-hidden="true"></i><span class="visually-hidden">TikTok: por configurar</span></span></li><li><span class="social-btn social-btn--off" title="X: por configurar"><i class="bi bi-twitter-x" aria-hidden="true"></i><span class="visually-hidden">X: por configurar</span></span></li><li><a class="social-btn social-btn--whatsapp" href="https://wa.me/573164732031?text=Hola%2C%20CTICOL.%20Quiero%20solicitar%20una%20cotizaci%C3%B3n%20de%20transporte%20de%20carga." target="_blank" rel="noopener" title="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i><span class="visually-hidden">WhatsApp de CTICOL (se abre en una pestaña nueva)</span></a></li></ul></div>
   </div>
   <div class="foot-bottom">
     <div class="container foot-bottom-row">
@@ -171,10 +223,15 @@
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
-<script defer src="assets/js/config.js?v=18"></script>
-<script defer src="assets/js/main.js?v=18"></script>
-<script defer src="assets/js/contact.js?v=18"></script>
-<script defer src="assets/js/tracking.js?v=18"></script>
-<script defer src="assets/js/animations.js?v=18"></script>
+<script defer src="assets/js/config.js?v=27"></script>
+<script defer src="assets/js/main.js?v=27"></script>
+<script defer src="assets/js/contact.js?v=27"></script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script defer src="cticol-mvp/js/data.js?v=27"></script>
+<script defer src="cticol-mvp/js/storage.js?v=27"></script>
+<script defer src="cticol-mvp/js/simulacion.js?v=27"></script>
+<script defer src="cticol-mvp/js/mapa.js?v=27"></script>
+<script defer src="cticol-mvp/js/tracking.js?v=27"></script>
+<script defer src="assets/js/animations.js?v=27"></script>
 </body>
 </html>

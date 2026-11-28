@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CTICOL · Panel de despachos</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B1928">
+  <link rel="icon" href="../assets/img/logo/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../assets/img/logo/favicon-32.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/styles.css?v=2">
+  <link rel="stylesheet" href="css/admin.css?v=2">
+  <link rel="stylesheet" href="css/fleetcare.css">
+</head>
+<body class="admin">
+
+  <!-- ================= Acceso simulado ================= -->
+  <section id="vista-login" class="login" aria-labelledby="t-login">
+    <div class="login-card">
+      <div class="hazard" aria-hidden="true"></div>
+      <div class="login-body">
+        <a class="brand brand--ink" href="../rastreo.html" aria-label="Ir al portal de seguimiento">
+          <img class="brand-logo" src="../assets/img/logo/cticol-original.png" width="675" height="400" alt="CTICOL"><span class="brand-sub">Panel de despachos · demostración</span>
+        </a>
+        <h1 id="t-login" class="login-title">Ingresa al panel</h1>
+        <p class="login-sub">Administra despachos, vehículos y el estado de cada envío.</p>
+
+        <form id="form-login" novalidate>
+          <div class="mb-3">
+            <label for="login-correo" class="form-label">Correo</label>
+            <input type="email" class="form-control" id="login-correo" autocomplete="username" required>
+          </div>
+          <div class="mb-3">
+            <label for="login-clave" class="form-label">Contraseña</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="login-clave" autocomplete="current-password" required>
+              <button class="btn btn-outline-navy" type="button" id="ver-clave" aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <p class="form-error" id="login-error" role="alert"></p>
+          <button type="submit" class="btn btn-brand w-100 py-2">Ingresar</button>
+        </form>
+
+        <div class="login-demo">
+          <p><strong>Credenciales de demostración</strong></p>
+          <dl>
+            <div><dt>Correo</dt><dd>admin@cticoldemo.com</dd></div>
+            <div><dt>Contraseña</dt><dd>CTICOL2026</dd></div>
+          </dl>
+          <button type="button" class="btn btn-sm btn-outline-navy" id="usar-demo"><i class="bi bi-magic" aria-hidden="true"></i>Completar con credenciales de prueba</button>
+        </div>
+
+        <p class="login-warning"><i class="bi bi-shield-exclamation" aria-hidden="true"></i>Acceso simulado en el navegador para la demostración. No es un mecanismo de seguridad real: una versión en producción requiere autenticación en servidor.</p>
+        <a class="login-back" href="../rastreo.html"><i class="bi bi-arrow-left" aria-hidden="true"></i>Volver al portal de seguimiento</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Aplicación ================= -->
+  <div id="vista-app" class="app-shell" hidden>
+
+    <!-- Barra lateral: navegación (en celulares se abre como panel deslizable) -->
+    <aside class="sidebar offcanvas-lg offcanvas-start" id="menu-admin" tabindex="-1" aria-label="Menú del panel">
+      <div class="sidebar-inner">
+        <div class="sidebar-head">
+          <a class="brand" href="#despachos" data-vista="despachos" aria-label="CTICOL Panel de despachos">
+            <img class="brand-logo" src="../assets/img/logo/cticol-marca.png" width="415" height="132" alt="CTICOL"><span class="brand-sub">Panel de despachos · demostración</span>
+          </a>
+          <button type="button" class="btn-icon btn-icon--dark d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#menu-admin" aria-label="Cerrar menú"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </div>
+
+        <nav class="sidebar-nav tabs-nav" aria-label="Secciones">
+          <p class="nav-group">Operación</p>
+          <a class="nav-link active" href="#despachos" data-vista="despachos" aria-current="page"><i class="bi bi-clipboard-data" aria-hidden="true"></i><span>Despachos</span><span class="nav-count" id="cnt-despachos" title="Despachos activos"></span></a>
+          <a class="nav-link" href="#monitoreo" data-vista="monitoreo"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Monitoreo</span><span class="nav-count nav-count--live" id="cnt-monitoreo" title="Vehículos en movimiento"></span></a>
+          <p class="nav-group">Análisis</p>
+          <a class="nav-link" href="#indicadores" data-vista="indicadores"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Indicadores</span></a>
+          <p class="nav-group">Flota</p>
+          <a class="nav-link" href="#vehiculos" data-vista="vehiculos"><i class="bi bi-truck" aria-hidden="true"></i><span>Vehículos</span><span class="nav-count" id="cnt-vehiculos" title="Vehículos registrados"></span></a>
+        </nav>
+
+        <div class="sidebar-foot">
+          <a class="side-link" href="../rastreo.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Portal público<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+          <button class="side-link" type="button" id="btn-restablecer"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Restablecer demo</button>
+          <p class="side-note">Sesión de demostración. Los cambios se guardan en este navegador.</p>
+          <div class="user-card">
+            <span class="avatar" aria-hidden="true">AD</span>
+            <span class="user-text"><strong>Administrador</strong><small>admin@cticoldemo.com</small></span>
+            <button class="btn-icon btn-icon--dark" type="button" id="btn-salir" aria-label="Cerrar sesión" title="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button type="button" class="btn-icon d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu-admin" aria-controls="menu-admin" aria-label="Abrir menú"><i class="bi bi-list" aria-hidden="true"></i></button>
+        <p class="topbar-date" id="reloj"></p>
+        <div class="topbar-right">
+          <span class="sync-pill" id="sync" role="status" aria-live="polite"><span class="sync-dot" aria-hidden="true"></span><span id="sync-texto">Portal sincronizado</span></span>
+          <a class="btn btn-sm btn-outline-navy d-none d-md-inline-flex" href="../rastreo.html" target="_blank" rel="noopener"><i class="bi bi-globe2" aria-hidden="true"></i>Ver portal<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+        </div>
+      </header>
+
+    <main class="admin-main" id="contenido" tabindex="-1">
+
+      <!-- ---------- Despachos ---------- -->
+      <section id="vista-despachos" aria-labelledby="t-despachos">
+        <div class="page-head">
+          <div>
+            <h1 id="t-despachos">Despachos</h1>
+            <p>Registra envíos, asigna vehículos y actualiza el recorrido que ven los clientes.</p>
+          </div>
+          <button class="btn btn-brand" type="button" id="btn-nuevo"><i class="bi bi-plus-lg" aria-hidden="true"></i>Nuevo despacho</button>
+        </div>
+
+        <!-- Indicadores: al hacer clic filtran la tabla -->
+        <div class="kpis" id="kpis" role="group" aria-label="Indicadores y filtros rápidos"></div>
+
+        <div class="panel table-panel">
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <label for="buscar" class="visually-hidden">Buscar despachos</label>
+              <input type="search" id="buscar" class="form-control" placeholder="Buscar por remesa, cliente, ciudad o placa" autocomplete="off">
+            </div>
+            <div class="toolbar-filter">
+              <label for="filtro-estado" class="visually-hidden">Filtrar por estado</label>
+              <select id="filtro-estado" class="form-select"></select>
+            </div>
+            <p class="toolbar-count" id="conteo" aria-live="polite"></p>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table align-middle table-despachos mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Remesa</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Origen</th>
+                  <th scope="col">Destino</th>
+                  <th scope="col">Vehículo</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col" class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-envios"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Monitoreo de flota (ubicación simulada) ---------- -->
+      <section id="vista-monitoreo" aria-labelledby="t-monitoreo" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-monitoreo">Monitoreo de flota</h1>
+            <p>Dónde va cada vehículo según el estado de su despacho. Ubicación simulada para la demostración.</p>
+          </div>
+          <div class="sim-control">
+            <span class="sim-control-label" id="sim-label">Velocidad de la simulación</span>
+            <div class="btn-group" role="group" aria-labelledby="sim-label" id="sim-factor">
+              <button type="button" class="btn btn-outline-navy btn-sm" data-factor="1">Tiempo real</button>
+              <button type="button" class="btn btn-outline-navy btn-sm" data-factor="60">1 h por minuto</button>
+              <button type="button" class="btn btn-outline-navy btn-sm" data-factor="3600">1 h por segundo</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="monitor">
+          <aside class="monitor-list panel" aria-label="Vehículos">
+            <ul id="lista-flota"></ul>
+          </aside>
+          <div class="monitor-map">
+            <section class="track-map" aria-labelledby="t-mapa-flota">
+              <header class="track-map-head"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i><h2 id="t-mapa-flota">Ubicación en el mapa</h2>
+                <span class="track-map-sel" id="mapa-flota-titulo">Toda la flota</span></header>
+              <div class="map-box"><div id="mapa-flota" class="map map--tall"></div></div>
+              <div id="mapa-flota-datos" class="monitor-data"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- Indicadores de operación ---------- -->
+      <section id="vista-indicadores" class="report" aria-labelledby="t-indicadores" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-indicadores">Indicadores de operación</h1>
+            <p>Tiempos de entrega, cumplimiento y novedades de los despachos entregados.</p>
+          </div>
+          <div class="report-actions no-print">
+            <button type="button" class="btn btn-outline-navy" id="btn-csv"><i class="bi bi-filetype-csv" aria-hidden="true"></i>Exportar CSV</button>
+            <button type="button" class="btn btn-outline-navy" id="btn-imprimir"><i class="bi bi-printer" aria-hidden="true"></i>Imprimir informe</button>
+          </div>
+        </div>
+
+        <div class="report-filters no-print" role="group" aria-label="Filtros del informe">
+          <div class="btn-group" role="group" aria-label="Periodo" id="rep-periodo">
+            <button type="button" class="btn btn-outline-navy btn-sm" data-dias="30">Últimos 30 días</button>
+            <button type="button" class="btn btn-outline-navy btn-sm active" data-dias="90" aria-pressed="true">Últimos 90 días</button>
+            <button type="button" class="btn btn-outline-navy btn-sm" data-dias="0">Todo</button>
+          </div>
+          <label for="rep-vehiculo" class="visually-hidden">Vehículo</label>
+          <select id="rep-vehiculo" class="form-select form-select-sm"></select>
+          <p class="report-scope" id="rep-alcance"></p>
+        </div>
+
+        <div id="rep-contenido"></div>
+      </section>
+
+      <!-- ---------- Vehículos ---------- -->
+      <section id="vista-vehiculos" aria-labelledby="t-vehiculos" hidden>
+        <div class="page-head">
+          <div>
+            <h1 id="t-vehiculos">Vehículos</h1>
+            <p>Estado de la flota y la historia clínica de cada vehículo: documentos, mantenimiento, combustible, llantas, incidentes y costos.</p>
+          </div>
+          <button class="btn btn-brand" type="button" id="btn-nuevo-vehiculo"><i class="bi bi-plus-lg" aria-hidden="true"></i>Agregar vehículo</button>
+        </div>
+
+        <!-- Tablero de la flota (CTICOL FleetCare) -->
+        <div class="fc-demo-note"><i class="bi bi-info-circle" aria-hidden="true"></i><span><strong>Datos de demostración.</strong> Los expedientes, documentos y archivos se guardan solo en este navegador. No sirven para información productiva ni documentos legales.</span></div>
+        <div class="kpis fc-fleet-kpis" id="flota-kpis" aria-label="Indicadores de la flota"></div>
+        <section class="panel fc-fleet-alerts mb-3" id="flota-alertas" aria-label="Alertas y novedades de la flota"></section>
+
+        <div class="panel table-panel">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">Placa</th>
+                  <th scope="col">Tipo de vehículo</th>
+                  <th scope="col">Conductor</th>
+                  <th scope="col">Estado operativo</th>
+                  <th scope="col">Despachos activos</th>
+                  <th scope="col">Alertas del expediente</th>
+                  <th scope="col">Historial</th>
+                  <th scope="col" class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-vehiculos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <h2 class="fc-section-title">Indicadores de la flota</h2>
+        <div class="row g-3" id="flota-graficos"></div>
+      </section>
+
+      <!-- ---------- Historia clínica del vehículo (CTICOL FleetCare) ---------- -->
+      <section id="vista-expediente" class="expediente" aria-labelledby="exp-titulo" hidden>
+        <div class="exp-bar no-print">
+          <button type="button" class="btn btn-sm btn-outline-navy" id="exp-volver"><i class="bi bi-arrow-left" aria-hidden="true"></i>Volver a la flota</button>
+          <label class="exp-switch"><span>Ver otro vehículo</span><select class="form-select form-select-sm" id="exp-selector"></select></label>
+        </div>
+        <h1 class="exp-titulo" id="exp-titulo" tabindex="-1">Historia clínica del vehículo</h1>
+        <p class="exp-sub">CTICOL FleetCare. Expediente legal, mecánico, operativo y financiero del vehículo.</p>
+        <div class="exp-head panel" id="exp-cabecera"></div>
+        <div class="exp-vitals" id="exp-signos" aria-label="Indicadores del vehículo"></div>
+        <div class="exp-tabs no-print" id="exp-tabs" role="tablist" aria-label="Secciones del expediente"></div>
+        <div class="exp-panel" id="exp-panel" role="tabpanel" tabindex="-1"></div>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <!-- ================= Modal: crear / editar despacho ================= -->
+  <div class="modal fade" id="modal-envio" tabindex="-1" aria-labelledby="t-modal-envio" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+      <form class="modal-content" id="form-envio" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-modal-envio">Nuevo despacho</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="form-error mb-3" id="envio-error" role="alert"></p>
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label for="f-remesa" class="form-label">Número de remesa</label>
+              <input type="text" class="form-control num-input" id="f-remesa" required pattern="CTI-\d{4}-\d{5}" maxlength="14" autocomplete="off">
+              <div class="form-text" id="f-remesa-ayuda">Formato CTI-AAAA-NNNNN. Se propone el siguiente consecutivo.</div>
+              <div class="invalid-feedback" id="f-remesa-fb">Escribe una remesa con el formato CTI-2026-00132.</div>
+            </div>
+            <div class="col-md-7">
+              <label for="f-cliente" class="form-label">Cliente</label>
+              <input type="text" class="form-control" id="f-cliente" required minlength="3" maxlength="90" autocomplete="off">
+              <div class="invalid-feedback">Escribe el nombre del cliente (mínimo 3 caracteres).</div>
+            </div>
+            <div class="col-md-6">
+              <label for="f-origen" class="form-label">Ciudad de origen</label>
+              <select class="form-select" id="f-origen" required></select>
+              <div class="invalid-feedback">Selecciona la ciudad de origen.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="f-destino" class="form-label">Ciudad de destino</label>
+              <select class="form-select" id="f-destino" required></select>
+              <div class="invalid-feedback" id="f-destino-fb">Selecciona una ciudad de destino distinta al origen.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="f-mercancia" class="form-label">Tipo de mercancía</label>
+              <select class="form-select" id="f-mercancia" required></select>
+              <div class="invalid-feedback">Selecciona el tipo de mercancía.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="f-detalle" class="form-label">Descripción de la carga <span class="text-optional">(opcional)</span></label>
+              <input type="text" class="form-control" id="f-detalle" maxlength="90" placeholder="Ej. 20 estibas, 12 t">
+            </div>
+            <div class="col-md-6">
+              <label for="f-despacho" class="form-label">Fecha de despacho</label>
+              <input type="date" class="form-control" id="f-despacho" required>
+              <div class="invalid-feedback">Indica la fecha de despacho.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="f-entrega" class="form-label">Fecha estimada de entrega</label>
+              <input type="date" class="form-control" id="f-entrega" required>
+              <div class="invalid-feedback" id="f-entrega-fb">La entrega no puede ser anterior al despacho.</div>
+            </div>
+            <div class="col-12">
+              <label for="f-vehiculo" class="form-label">Vehículo asignado</label>
+              <select class="form-select" id="f-vehiculo"></select>
+              <div class="form-text" id="f-vehiculo-info">Puedes dejarlo sin asignar y hacerlo después.</div>
+            </div>
+            <div class="col-12" id="grupo-nota">
+              <label for="f-nota" class="form-label">Nota del primer movimiento <span class="text-optional">(opcional)</span></label>
+              <input type="text" class="form-control" id="f-nota" maxlength="160" placeholder="Solicitud recibida y programada para cargue.">
+              <div class="form-text">El despacho se crea en el estado «Solicitud registrada» con la fecha y hora actual.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-brand" id="btn-guardar-envio">Crear despacho</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= Modal: detalle ================= -->
+  <div class="modal fade" id="modal-detalle" tabindex="-1" aria-labelledby="t-modal-detalle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-modal-detalle">Detalle del despacho</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="detalle-cuerpo"></div>
+        <div class="modal-footer detalle-acciones">
+          <button type="button" class="btn btn-outline-navy" data-accion="editar"><i class="bi bi-pencil" aria-hidden="true"></i>Editar</button>
+          <button type="button" class="btn btn-outline-navy" data-accion="novedad"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Registrar novedad</button>
+          <a class="btn btn-outline-navy" id="detalle-portal" href="../rastreo.html" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>Ver en el portal</a>
+          <button type="button" class="btn btn-brand" data-accion="estado"><i class="bi bi-signpost-split" aria-hidden="true"></i>Cambiar estado</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Modal: cambiar estado ================= -->
+  <div class="modal fade" id="modal-estado" tabindex="-1" aria-labelledby="t-modal-estado" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <form class="modal-content" id="form-estado" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-modal-estado">Cambiar estado</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-context" id="estado-contexto"></p>
+          <p class="form-error mb-3" id="estado-error" role="alert"></p>
+          <fieldset class="mb-3">
+            <legend class="form-label">Nuevo estado</legend>
+            <div class="state-options" id="estado-opciones"></div>
+          </fieldset>
+          <div class="mb-3">
+            <label for="estado-desc" class="form-label">Descripción del movimiento</label>
+            <textarea class="form-control" id="estado-desc" rows="2" maxlength="220"></textarea>
+            <div class="form-text">Es el texto que verá el cliente en el historial.</div>
+          </div>
+          <div class="mb-2">
+            <label for="estado-ubicacion" class="form-label">Ubicación de referencia <span class="text-optional">(opcional)</span></label>
+            <input type="text" class="form-control" id="estado-ubicacion" maxlength="80" placeholder="Ej. Vía Bogotá – Honda">
+          </div>
+          <p class="stamp"><i class="bi bi-clock" aria-hidden="true"></i>Se registrará con la fecha y hora actual: <strong id="estado-hora"></strong></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-brand">Actualizar estado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= Modal: registrar novedad ================= -->
+  <div class="modal fade" id="modal-novedad" tabindex="-1" aria-labelledby="t-modal-novedad" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <form class="modal-content" id="form-novedad" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-modal-novedad">Registrar novedad</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-context" id="novedad-contexto"></p>
+          <div class="mb-3">
+            <label for="nov-tipo" class="form-label">Tipo de novedad</label>
+            <select class="form-select" id="nov-tipo" required></select>
+            <div class="invalid-feedback">Selecciona el tipo de novedad.</div>
+          </div>
+          <div class="mb-3">
+            <label for="nov-desc" class="form-label">Qué ocurrió y qué se está haciendo</label>
+            <textarea class="form-control" id="nov-desc" rows="3" required minlength="10" maxlength="240" placeholder="Ej. Cierre vial por derrumbe en el km 42. El vehículo espera en punto seguro."></textarea>
+            <div class="invalid-feedback">Describe la novedad (mínimo 10 caracteres). El cliente verá este texto.</div>
+          </div>
+          <div class="mb-3">
+            <label for="nov-ubicacion" class="form-label">Ubicación de referencia <span class="text-optional">(opcional)</span></label>
+            <input type="text" class="form-control" id="nov-ubicacion" maxlength="80">
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="nov-marcar" checked>
+            <label class="form-check-label" for="nov-marcar">Cambiar el estado del envío a «Presenta novedad» y agregarlo al historial</label>
+          </div>
+          <p class="stamp"><i class="bi bi-clock" aria-hidden="true"></i>Se registrará con la fecha y hora actual: <strong id="novedad-hora"></strong></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-brand">Registrar novedad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= Modal: vehículo ================= -->
+  <div class="modal fade" id="modal-vehiculo" tabindex="-1" aria-labelledby="t-modal-vehiculo" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen-sm-down">
+      <form class="modal-content" id="form-vehiculo" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-modal-vehiculo">Agregar vehículo</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="form-error mb-3" id="vehiculo-error" role="alert"></p>
+          <div class="mb-3">
+            <label for="v-placa" class="form-label">Placa</label>
+            <input type="text" class="form-control num-input" id="v-placa" required maxlength="7" placeholder="TKM 482" autocomplete="off">
+            <div class="invalid-feedback">La placa debe tener tres letras y tres números.</div>
+          </div>
+          <div class="mb-3">
+            <label for="v-tipo" class="form-label">Tipo de vehículo</label>
+            <select class="form-select" id="v-tipo" required></select>
+            <div class="invalid-feedback">Selecciona el tipo de vehículo.</div>
+          </div>
+          <div class="mb-3">
+            <label for="v-conductor" class="form-label">Conductor</label>
+            <input type="text" class="form-control" id="v-conductor" required minlength="5" maxlength="70" autocomplete="off" list="v-conductores" aria-describedby="v-conductor-ayuda">
+            <datalist id="v-conductores"></datalist>
+            <div class="form-text" id="v-conductor-ayuda">Elige uno del registro de conductores. Si escribes un nombre nuevo, se crea en el registro.</div>
+            <div class="invalid-feedback">Escribe el nombre del conductor.</div>
+          </div>
+          <div class="mb-1">
+            <label for="v-estado" class="form-label">Estado operativo</label>
+            <select class="form-select" id="v-estado" required></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-brand" id="btn-guardar-vehiculo">Agregar vehículo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= Modal: hoja de vida del vehículo ================= -->
+  <div class="modal fade" id="modal-hoja" tabindex="-1" aria-labelledby="t-modal-hoja" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-modal-hoja">Hoja de vida del vehículo</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="hoja-cuerpo"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FleetCare: formulario genérico ================= -->
+  <div class="modal fade" id="modal-fc-form" tabindex="-1" aria-labelledby="t-fc-form" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down" id="fc-form-dialog">
+      <form class="modal-content" id="fc-form" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-fc-form">Registrar</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="fc-form-intro" hidden></div>
+          <p class="form-error mb-3" id="fc-form-error" role="alert"></p>
+          <div id="fc-form-body"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-brand" id="fc-form-ok">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= FleetCare: detalle ================= -->
+  <div class="modal fade" id="modal-fc-detalle" tabindex="-1" aria-labelledby="t-fc-detalle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-fc-detalle">Detalle</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="fc-detalle-cuerpo"></div>
+        <div class="modal-footer fc-detalle-footer">
+          <button type="button" class="btn btn-outline-navy me-auto" data-bs-dismiss="modal">Cerrar</button>
+          <span id="fc-detalle-acciones" class="fc-detalle-acciones"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FleetCare: confirmación ================= -->
+  <div class="modal fade" id="modal-fc-confirmar" tabindex="-1" aria-labelledby="t-fc-confirmar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-fc-confirmar">Confirmar</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body"><p id="fc-confirmar-texto" class="mb-0"></p></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="fc-confirmar-ok">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Modal: confirmación ================= -->
+  <div class="modal fade" id="modal-confirmar" tabindex="-1" aria-labelledby="t-modal-confirmar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="t-modal-confirmar">Confirmar</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body"><p id="confirmar-texto" class="mb-0"></p></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="confirmar-ok">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/simulacion.js"></script>
+  <script src="js/mapa.js"></script>
+  <script src="js/reportes.js"></script>
+  <script src="js/fleet-calc.js"></script>
+  <script src="js/fleet-data.js"></script>
+  <script src="js/fleet-store.js"></script>
+  <script src="js/fleet-ui.js"></script>
+  <script src="js/fleetcare.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

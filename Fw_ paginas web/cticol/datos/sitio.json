@@ -92,6 +92,7 @@
   },
   "_rastreo": "Botón «Rastrear envío». url vacía = la plataforma está en desarrollo: el botón lleva a rastreo.html, que consulta el estado por WhatsApp de Despachos. Con url https, el botón abre la plataforma directamente.",
   "rastreo": {
+    "demo": true,
     "url": "",
     "lineaWhatsapp": "Logística o despachos"
   },

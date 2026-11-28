@@ -169,7 +169,7 @@
   .fleet-grid { grid-template-columns: 1fr; }
   .other-svc, .dep-list, .mv-points, .backing, .clients { grid-template-columns: 1fr; }
   .timeline { grid-template-columns: 1fr; gap: 1.5rem; }
-  .timeline::before { left: 26px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; background: repeating-linear-gradient(180deg, var(--amarillo) 0 12px, var(--navy) 12px 24px); }
+  .timeline::before { left: 26px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; background: var(--hazard); }
   .timeline li { padding: .9rem 0 0 4.75rem; min-height: 56px; }
   .track-form .btn-wa { justify-self: stretch; }
   .reasons li { grid-template-columns: 48px 1fr; gap: 1rem; }

@@ -1,7 +1,6 @@
 # Créditos fotográficos
 
-Todas las fotos salvo una vienen de `img/` (entregadas por el cliente; confirmar derechos de uso).
+Todas las fotos vienen de `img/` (entregadas por el cliente; confirmar derechos de uso). La del camión turbo de Unsplash se reemplazó el 2026-11-28 por `img/images_nuevas_cliente/turbo.jpeg`.
 
 | Archivo | Autor | Origen | Licencia |
 |---|---|---|---|
-| `fleet/turbo-*.webp` | Eirik Skarstein | https://unsplash.com/photos/yFXmbinYr0Y | Licencia Unsplash (uso libre) |

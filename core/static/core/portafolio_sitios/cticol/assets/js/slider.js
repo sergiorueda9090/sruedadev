@@ -1,10 +1,10 @@
 /*
  * CTICOL — carruseles del inicio (Swiper 11 + GSAP 3).
  *   Hero: 3 diapositivas, fundido, autoplay de 6 s con pausa al pasar el cursor,
- *         barra de progreso por tramo, botón de pausa, zoom lento (Ken Burns)
- *         y entrada escalonada de etiqueta, título, texto y botones.
+ *         barra de progreso por tramo, botón de pausa y entrada escalonada de
+ *         etiqueta, título, texto y botones (sin zoom/Ken Burns sobre la foto: 2026-11-30).
  *   Flota: carrusel táctil de tipos de vehículo.
- * Con prefers-reduced-motion: sin autoplay (se puede activar con el botón), sin zoom ni entradas.
+ * Con prefers-reduced-motion: sin autoplay (se puede activar con el botón), sin entradas.
  * Sin Swiper: se ve la primera diapositiva fija (ver styles.css).
  */
 (function () {
@@ -56,12 +56,6 @@
     if (piezas[2]) tl.fromTo(piezas[2], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .7 }, .8);
   }
 
-  function kenBurns(slide) {
-    if (!animar || !slide) return;
-    const img = slide.querySelector('.hero-img');
-    if (img) gsap.fromTo(img, { scale: 1 }, { scale: 1.08, duration: 8, ease: 'none', overwrite: true });
-  }
-
   function initHero() {
     const hero = document.querySelector('.hero');
     const el = document.querySelector('[data-hero-swiper]');
@@ -88,6 +82,7 @@
       fadeEffect: { crossFade: true },
       speed: reduce ? 0 : 1100,
       rewind: true,
+      autoHeight: true,
       autoplay: { delay: DURACION, disableOnInteraction: false, pauseOnMouseEnter: true },
       keyboard: { enabled: true, onlyInViewport: true },
       navigation: { prevEl: '[data-hero-prev]', nextEl: '[data-hero-next]' },
@@ -104,13 +99,11 @@
         init(s) {
           const slide = s.slides[s.activeIndex];
           marcarTramo(s.realIndex);
-          kenBurns(slide);
           entrada(slide);
         },
         slideChangeTransitionStart(s) {
           const slide = s.slides[s.activeIndex];
           marcarTramo(s.realIndex);
-          kenBurns(slide);
           entrada(slide);
         },
         autoplayTimeLeft(s, tiempo, progreso) {

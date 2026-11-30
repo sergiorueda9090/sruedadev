@@ -29,6 +29,5 @@
 /* Movimiento reducido: sin zoom, sin transformaciones decorativas. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-  .hero-img { transform: none !important; }
   .svc-link:hover .svc-media img, .fleet-card:hover .fleet-media img, .gal-open:hover img { transform: none; }
 }

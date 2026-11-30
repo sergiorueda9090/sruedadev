@@ -40,7 +40,7 @@ C = S['contacto']
 DOMINIO = MARCA['dominio'].rstrip('/')
 ANIO = datetime.date.today().year
 ANIOS = ANIO - MARCA['fundacion'] if MARCA.get('fundacion') else None
-VERSION = '28'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
+VERSION = '29'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
 FLOTA_INICIO = False     # sección «Nuestra flota y respaldo» del inicio (comentada en el HTML desde 2026-11-30)
 SECTORES_INICIO = False  # sección «A quién atendemos» + «Sectores que atendemos» del inicio (comentada desde 2026-11-30)
 COBERTURA_INICIO = False # sección «Cobertura y operaciones» del inicio (comentada desde 2026-11-30)
@@ -716,16 +716,18 @@ def departamentos():
 # ---------------------------------------------------------------- páginas
 
 # Portada: mismos títulos; sin párrafo, botones ni pestañas (pedido del cliente 2026-11-25). Fotos del cliente.
+# «pos» (object-position) se ajusta mirando cada foto para que el vehículo quede completo pese al recorte vertical
+# que impone el alto máximo del slider (2026-11-30): más peso hacia el lado con más margen de cielo/piso.
 HERO = [
     {'foto': 'hero/portada', 'alt': 'Tractomula Kenworth azul con semirremolque de estacas frente a silos iluminados de noche',
      'tag': 'Soluciones de transporte terrestre', 'titulo': 'Transportamos confianza,', 'hl': 'conectamos oportunidades.',
-     'nombre': 'Transporte terrestre', 'pos': 'center 60%'},
+     'nombre': 'Transporte terrestre', 'pos': 'center 35%'},
     {'foto': 'company/flota-propia', 'alt': 'Tractomula Kenworth azul de CTICOL con carrocería de estacas al atardecer',
      'tag': 'Especialistas en transporte especializado', 'titulo': 'Movemos tu carga,', 'hl': 'respaldamos tus proyectos.',
-     'nombre': 'Transporte especializado', 'pos': '62% center'},
+     'nombre': 'Transporte especializado', 'pos': '62% 58%'},
     {'foto': 'hero/principal-3', 'alt': 'Tractomula roja con contenedor en un patio de contenedores',
      'tag': 'Capacidad para operaciones especiales', 'titulo': 'Seguridad, compromiso y confianza', 'hl': 'en cada kilómetro.',
-     'nombre': 'Operaciones especiales', 'pos': '40% center'},
+     'nombre': 'Operaciones especiales', 'pos': '40% 20%'},
 ]
 
 
@@ -733,9 +735,10 @@ def hero():
     slides = []
     for i, h in enumerate(HERO):
         carga = 'eager' if i == 0 else 'lazy'
-        slides.append(f'''<div class="swiper-slide hero-slide" role="group" aria-roledescription="diapositiva" aria-label="{i + 1} de {len(HERO)}: {e(h['nombre'])}">
-        {img(h['foto'], h['alt'], cls='hero-img', carga=carga, extra=f' style="object-position:{h["pos"]}"')}
-        <div class="hero-shade" aria-hidden="true"></div>
+        slides.append(f'''<div class="swiper-slide hero-slide" style="--ar:{ancho_alto(h['foto'])}" role="group" aria-roledescription="diapositiva" aria-label="{i + 1} de {len(HERO)}: {e(h['nombre'])}">
+        <figure class="hero-photo">
+          {img(h['foto'], h['alt'], cls='hero-img', carga=carga, extra=f' style="object-position:{h["pos"]}"')}
+        </figure>
         <div class="container hero-content">
           <p class="hero-tag" data-hero="tag">{e(h['tag'])}</p>
           <h2 class="hero-title" data-hero="title">{e(h['titulo'])} <span class="hl">{e(h['hl'])}</span></h2>

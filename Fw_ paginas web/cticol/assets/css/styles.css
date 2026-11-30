@@ -194,19 +194,24 @@ main:focus { outline: none; }
 
 /* ---------------------------------------------------------------- hero */
 .hero { position: relative; background: var(--navy); color: var(--blanco); }
-.hero-swiper { height: clamp(640px, 82vh, 760px); }
-.hero-slide { position: relative; overflow: hidden; display: flex; align-items: center; }
-.hero-img {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; transform-origin: 60% 50%; will-change: transform;
+/* El slider no supera el alto de la ventana (menos el header): cada diapositiva lleva la proporción real de su
+   foto (--ar, puesta en línea desde tools/build.py) y se recorta solo arriba y abajo si hace falta (2026-11-30). */
+.hero-swiper { --alto: clamp(520px, calc(100svh - 130px), 980px); }
+.hero .hero-swiper .hero-slide {
+  position: relative; overflow: hidden; background: var(--navy);
+  height: auto; aspect-ratio: var(--ar); max-height: var(--alto);
+  display: flex; align-items: center;
 }
-.hero-shade {
-  position: absolute; inset: 0;
+.hero-photo { position: absolute; inset: 0; margin: 0; }
+.hero-img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.hero-photo::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(11,25,40,.92) 0%, rgba(11,25,40,.78) 34%, rgba(11,25,40,.25) 68%, rgba(11,25,40,.1) 100%),
-    linear-gradient(0deg, rgba(11,25,40,.85) 0%, rgba(11,25,40,0) 30%);
+    linear-gradient(90deg, rgba(11,25,40,.6) 0%, rgba(11,25,40,.35) 35%, rgba(11,25,40,0) 58%),
+    linear-gradient(0deg, rgba(11,25,40,.4) 0%, rgba(11,25,40,0) 18%);
 }
-.hero-content { position: relative; z-index: 2; padding-bottom: 92px; }
+.hero-slide > .hero-content { position: relative; z-index: 2; padding-bottom: 92px; }
+.hero .hero-title, .hero .hero-tag { text-shadow: 0 2px 18px rgba(11,25,40,.75); }
 .hero-tag {
   display: inline-flex; align-items: center; gap: .75rem;
   font-family: var(--f-titulo); font-weight: 600; font-size: .82rem; letter-spacing: .14em; text-transform: uppercase;
@@ -251,7 +256,6 @@ main:focus { outline: none; }
 
 /* Sin Swiper (no cargó el CDN): se muestra solo la primera diapositiva */
 .hero-swiper:not(.swiper-initialized) .swiper-slide:not(:first-child) { display: none; }
-.hero-swiper:not(.swiper-initialized) .swiper-slide { height: 100%; }
 
 /* ---------------------------------------------------------------- secciones */
 .section { padding: clamp(4rem, 3rem + 4vw, 7rem) 0; }

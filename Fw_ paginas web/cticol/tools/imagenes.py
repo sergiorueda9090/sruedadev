@@ -69,6 +69,7 @@ MANIFIESTO += [{'origen': f'cliente/{o}.jpeg', 'destino': f'proyectos/{o}', 'anc
 MANIFIESTO += [
     # Portada del inicio (slider): la foto de portada es vertical, se recorta a la franja del vehículo
     {'origen': NUEVAS + 'FOTO PORTADA PRINCIPAL .png', 'destino': 'hero/portada', 'anchos': [1217, 960, 640], 'recorte': (0, 0.3, 1, 0.92)},
+    # Foto completa, sin difuminar nada (pedido del cliente 2026-11-30): se ve tal cual la entregó.
     {'origen': NUEVAS + 'PAGINA PRINCIPAL 3.png', 'destino': 'hero/principal-3', 'anchos': [1120, 960, 640]},
     # Inicio («Una operación pensada desde la carga»), Quiénes somos, banner de Servicios, Misión y Visión
     {'origen': NUEVAS + 'NOSOTROS PAGINA PRINCIPAL.png', 'destino': 'company/inicio-nosotros', 'anchos': [552]},

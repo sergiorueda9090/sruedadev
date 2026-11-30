@@ -974,3 +974,13 @@ a.cargo-media:focus-visible { outline: 3px solid var(--amarillo); outline-offset
 /* Logo: header con arco + CTICOL; footer con el logo completo */
 .brand-logo { height: 50px; }
 .brand--pie .brand-logo { height: auto; width: min(220px, 70vw); }
+
+/* Footer simple (2026-11-30): logo centrado, redes y correo */
+.foot-simple { display: flex; flex-direction: column; align-items: center; gap: 1.75rem; padding-block: 3.5rem 3rem; text-align: center; }
+.foot-simple .brand--pie .brand-logo { width: min(240px, 70vw); }
+.foot-follow { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.foot-follow .social { justify-content: center; }
+.foot-mail { display: inline-flex; align-items: center; gap: .55rem; margin: 0; font-size: 1rem; }
+.foot-mail i { color: var(--naranja); }
+.foot-mail a { word-break: break-word; }
+.foot-simple + .foot-bottom .foot-bottom-row { justify-content: center; text-align: center; }

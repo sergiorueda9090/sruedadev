@@ -40,7 +40,12 @@ C = S['contacto']
 DOMINIO = MARCA['dominio'].rstrip('/')
 ANIO = datetime.date.today().year
 ANIOS = ANIO - MARCA['fundacion'] if MARCA.get('fundacion') else None
-VERSION = '27'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
+VERSION = '28'  # súbalo al cambiar CSS/JS para invalidar la caché del navegador
+FLOTA_INICIO = False     # sección «Nuestra flota y respaldo» del inicio (comentada en el HTML desde 2026-11-30)
+SECTORES_INICIO = False  # sección «A quién atendemos» + «Sectores que atendemos» del inicio (comentada desde 2026-11-30)
+COBERTURA_INICIO = False # sección «Cobertura y operaciones» del inicio (comentada desde 2026-11-30)
+FOOTER_LEGAL = False     # franja inferior del footer (©, privacidad, tratamiento de datos, términos), comentada desde 2026-11-30
+FOOTER_COMPLETO = False  # footer con columnas Empresa/Servicios/Contacto (desde 2026-11-30: solo logo, redes y correo)
 
 CDN = {
     'leafletcss': ('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
@@ -373,9 +378,8 @@ def footer():
     legal_id = ' · '.join(x for x in [MARCA['razonSocial'], f"NIT {MARCA['nit']}" if MARCA['nit'] else ''] if x)
     redes = redes_html('social--foot')
     col_redes = f'<div class="foot-col"><h2 class="foot-h">Síganos</h2>{redes}</div>' if redes else ''
-    return f'''<footer class="site-footer">
-  <div class="hazard" aria-hidden="true"></div>
-  <div class="container foot-grid">
+    if FOOTER_COMPLETO:
+        cuerpo = f'''<div class="container foot-grid">
     <div class="foot-col foot-brand">
       {marca_html(pie=True)}
       {f'<p class="foot-lema">{e(MARCA["lema"])}</p>' if MARCA.get('lema') else ''}
@@ -386,8 +390,16 @@ def footer():
     <div class="foot-col"><h2 class="foot-h">Servicios</h2><ul class="foot-links">{serv}</ul></div>
     <div class="foot-col"><h2 class="foot-h">Contacto</h2>{contacto_lineas()}</div>
     {col_redes}
-  </div>
-  <div class="foot-bottom">
+  </div>'''
+    else:
+        # Pedido del cliente (2026-11-30): solo el logo centrado y las redes sociales con el correo.
+        correo = (f'<p class="foot-mail"><i class="bi bi-envelope" aria-hidden="true"></i>'
+                  f'<a href="mailto:{e(C["correo"])}">{e(C["correo"])}</a></p>') if C['correo'] else ''
+        cuerpo = f'''<div class="container foot-simple">
+    {marca_html(pie=True)}
+    {f'<div class="foot-follow"><h2 class="visually-hidden">Síganos</h2>{redes}{correo}</div>' if redes or correo else ''}
+  </div>'''
+    legal = f'''<div class="foot-bottom">
     <div class="container foot-bottom-row">
       <p>© {ANIO} {e((MARCA['razonSocial'] or MARCA['nombre']).rstrip('.'))}. Todos los derechos reservados.</p>
       <ul class="foot-legal">
@@ -396,7 +408,15 @@ def footer():
         <li><a href="terminos.html">Términos y condiciones</a></li>
       </ul>
     </div>
-  </div>
+  </div>'''
+    if not FOOTER_LEGAL:
+        # Pedido del cliente (2026-11-30): la franja queda comentada en el HTML, no se borra.
+        legal = ('<!-- Franja inferior (©, privacidad, términos) oculta por pedido del cliente (2026-11-30). '
+                 'Para mostrarla: FOOTER_LEGAL = True en tools/build.py\n  ' + legal + '\n  -->')
+    return f'''<footer class="site-footer">
+  <div class="hazard" aria-hidden="true"></div>
+  {cuerpo}
+  {legal}
 </footer>
 {wa_float()}'''
 
@@ -866,6 +886,17 @@ def pag_inicio():
   </div>
 </section>'''
 
+    # Flota, «A quién atendemos» y cobertura quedan comentadas en el HTML por pedido del cliente (2026-11-30):
+    # no se borran. Para mostrar una de nuevo, ponga su opción (FLOTA_INICIO, SECTORES_INICIO, COBERTURA_INICIO) en True.
+    def comentar(html, nombre, opcion):
+        return (f'<!-- Sección «{nombre}» oculta por pedido del cliente (2026-11-30). '
+                f'Para mostrarla: {opcion} = True en tools/build.py\n' + html.replace('-->', '-- >') + '\n-->') if html else ''
+    if not FLOTA_INICIO:
+        flota_sec = comentar(flota_sec, 'Nuestra flota y respaldo', 'FLOTA_INICIO')
+    if not SECTORES_INICIO:
+        sectores_sec = comentar(sectores_sec, 'A quién atendemos', 'SECTORES_INICIO')
+    if not COBERTURA_INICIO:
+        cobertura_sec = comentar(cobertura_sec, 'Cobertura y operaciones', 'COBERTURA_INICIO')
     cuerpo = '\n'.join([hero(), cargas_html(), intro, empresa, porque, flota_sec, sectores_sec, cobertura_sec, cta_band()])
     portada = HERO[0]['foto']
     precarga = (f'<link rel="preload" as="image" href="{img_src(portada)}" '
